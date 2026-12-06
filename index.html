@@ -291,86 +291,188 @@ function movementArrow(ctx,from,to) {
   ctx.restore();
 }
 
-function limb(ctx,points,width,color) {
-  ctx.strokeStyle=color;
-  ctx.lineWidth=width;
-  ctx.lineCap="round";
-  ctx.lineJoin="round";
+function sketchPath(ctx,points,fill=null){
   ctx.beginPath();
   ctx.moveTo(...points[0]);
-  points.slice(1).forEach(point=>ctx.lineTo(...point));
+  for(const point of points.slice(1)) ctx.lineTo(...point);
+  if(fill){
+    ctx.closePath();
+    ctx.fillStyle=fill;
+    ctx.fill();
+  }
   ctx.stroke();
 }
 
-function head(ctx,x,y,profile=false) {
-  ctx.fillStyle="#b08067";
-  ctx.beginPath();
-  ctx.ellipse(x,y,8,10,profile?.19:0,0,Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle="#383833";
-  ctx.beginPath();
-  ctx.ellipse(x-1,y-4,7.6,6,profile?.19:0,Math.PI,Math.PI*2);
-  ctx.fill();
-}
-
-function drawPronePull(canvas,amount) {
-  const ctx=canvas.getContext("2d");
-  const scale=Math.min(canvas.width/162,canvas.height/225);
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+function sketchSolid(ctx,a,b,startWidth,endWidth,fill="#f5f1e5"){
+  const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(len<1) return;
+  const nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;
+  const edge=(p,width)=>[p[0]+nx*width,p[1]+ny*width];
+  const corners=[edge(a,startWidth),edge(b,endWidth),edge(b,-endWidth),edge(a,-startWidth)];
+  sketchPath(ctx,corners,fill);
   ctx.save();
-  ctx.translate(canvas.width/2,canvas.height/2-114*scale);
-  ctx.scale(scale,scale);
-  ctx.fillStyle="#e4dccc";
-  ctx.fillRect(-72,13,144,207);
-  for(const side of [-1,1]){
-    const shoulder=[21*side,75];
-    const elbow=[(29+8*amount)*side,43+61*amount];
-    const hand=[(20+24*amount)*side,18+56*amount];
-    limb(ctx,[[10*side,128],[12*side,171],[15*side,205]],13,"#414943");
-    limb(ctx,[[15*side,204],[16*side,213]],7,"#313831");
-    limb(ctx,[elbow,hand],8,"#b08067");
-    limb(ctx,[shoulder,elbow],10,"#96634b");
-    if(amount>=.5) movementArrow(ctx,[57*side,68],[51*side,105]);
-  }
-  ctx.fillStyle="#5f6e59";
-  ctx.beginPath();
-  ctx.moveTo(-21,69);ctx.quadraticCurveTo(0,65,21,69);ctx.quadraticCurveTo(28,72,21,89);
-  ctx.quadraticCurveTo(12,105,13,132);ctx.quadraticCurveTo(0,134,-13,132);ctx.quadraticCurveTo(-12,105,-21,89);
-  ctx.quadraticCurveTo(-28,72,-21,69);ctx.fill();
-  head(ctx,0,55);
+  ctx.strokeStyle="#8b8170";
+  ctx.lineWidth=.65;
+  sketchPath(ctx,[corners[0],corners[1],corners[2]]);
   ctx.restore();
 }
 
-function drawAction(canvas,key,amount) {
-  if(key==="latpull") {drawPronePull(canvas,amount);return;}
+function sketchJoint(ctx,point,r=2.4){
+  ctx.beginPath();
+  ctx.arc(...point,r,0,Math.PI*2);
+  ctx.fillStyle="#f7f3e9";
+  ctx.fill();
+  ctx.stroke();
+}
+
+function sketchHead(ctx,p,angle){
+  ctx.save();
+  ctx.translate(...p);
+  ctx.rotate(angle);
+  sketchPath(ctx,[[-7,-7],[-3,-10],[4,-9],[7,-5],[8,2],[5,7],[1,9],[-5,7],[-8,2]],"#f5f1e5");
+  ctx.strokeStyle="#8b8170";
+  sketchPath(ctx,[[-7,0],[0,-1],[7,1]]);
+  sketchPath(ctx,[[1,-8],[1,-1],[2,5]]);
+  ctx.restore();
+}
+
+function sketchLeg(ctx,hip,knee,ankle,foot,far=false){
+  ctx.save();
+  if(far) ctx.globalAlpha=.45;
+  sketchSolid(ctx,hip,knee,7,4);
+  sketchSolid(ctx,knee,ankle,4,2.5);
+  sketchSolid(ctx,ankle,foot,2.5,1.6);
+  sketchJoint(ctx,knee);
+  ctx.restore();
+}
+
+function sketchArm(ctx,shoulder,elbow,wrist,hand=wrist,far=false){
+  ctx.save();
+  if(far) ctx.globalAlpha=.45;
+  sketchSolid(ctx,shoulder,elbow,4.8,2.5);
+  sketchSolid(ctx,elbow,wrist,2.6,1.7);
+  sketchSolid(ctx,wrist,hand,1.8,1.1);
+  sketchJoint(ctx,elbow,1.9);
+  ctx.restore();
+}
+
+function sketchTorso(ctx,shoulder,ribs,waist,hip){
+  sketchSolid(ctx,waist,hip,4.6,8,"#ebe4d3");
+  sketchSolid(ctx,ribs,waist,7.5,4.7);
+  sketchSolid(ctx,shoulder,ribs,6.1,7.5);
+  ctx.save();
+  ctx.strokeStyle="#857967";
+  ctx.setLineDash([2,2]);
+  sketchPath(ctx,[shoulder,ribs,waist,hip]);
+  ctx.restore();
+}
+
+function anglePoint(origin,length,angle){
+  return [origin[0]+Math.cos(angle)*length,origin[1]+Math.sin(angle)*length];
+}
+
+function poseCrunch(progress,reverse=false){
+  const waist=[99,148];
+  const hip=reverse?[124-11*progress,146-11*progress]:[122,146];
+  const ribs=reverse?[83,145]:[83+2*progress,145-8*progress];
+  const shoulder=reverse?[72,147]:[71+4*progress,148-16*progress];
+  const head=reverse?[56,146]:[55+5*progress,146-15*progress];
+  const tilt=progress*Math.PI/6;
+  const knee=reverse?anglePoint(hip,36,-Math.PI/2+.12-tilt):[150,112];
+  const ankle=reverse?anglePoint(knee,33,-tilt):[175,151];
+  const foot=reverse?anglePoint(ankle,8,Math.PI/3-tilt):[185,154];
+  const elbow=reverse?[95,151]:[88+4*progress,149-14*progress];
+  const wrist=reverse?[113,153]:[77+4*progress,138-15*progress];
+  return {waist,hip,ribs,shoulder,head,knee,ankle,foot,elbow,wrist,hand:reverse?[118,154]:wrist,headAngle:-Math.PI/2+(reverse?0:tilt)};
+}
+
+function posePushup(progress){
+  const toe=[44,154];
+  const ankle=[51,148];
+  const angle=(-25+17*progress)*Math.PI/180;
+  const hip=anglePoint(ankle,59,angle), waist=anglePoint(ankle,76,angle);
+  const ribs=anglePoint(ankle,93,angle), shoulder=anglePoint(ankle,109,angle);
+  const knee=anglePoint(ankle,30,angle), head=anglePoint(ankle,128,angle);
+  const wrist=[159,150], hand=[169,153];
+  const dx=wrist[0]-shoulder[0],dy=wrist[1]-shoulder[1],d=Math.hypot(dx,dy);
+  const along=(28**2-26**2+d*d)/(2*d), off=Math.sqrt(Math.max(0,28**2-along**2));
+  const elbow=[shoulder[0]+(dx*along-dy*off)/d,shoulder[1]+(dy*along+dx*off)/d];
+  return {waist,hip,ribs,shoulder,head,knee,ankle,foot:toe,elbow,wrist,hand,headAngle:Math.PI/2+angle};
+}
+
+function sketchTransform(canvas,width,height){
   const ctx=canvas.getContext("2d");
-  const mix=(a,b)=>a+(b-a)*amount;
-  const [hx,hy,sx,sy,px,py,kx,ky,fx,fy,ex,ey,wx,wy] = poses[key][0].map((a,i)=>mix(a,poses[key][1][i]));
-  const top=Math.min(...poses[key].flatMap(p=>p.filter((_,i)=>i%2===1)))-15;
-  const bottom=164;
-  const scale=Math.min(canvas.width/231,canvas.height/(bottom-top+15));
+  const scale=Math.min(canvas.width/width,canvas.height/height);
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.save();
-  ctx.translate((canvas.width-240*scale)/2,(canvas.height-(top+bottom)*scale)/2);
+  ctx.translate((canvas.width-width*scale)/2,(canvas.height-height*scale)/2);
   ctx.scale(scale,scale);
-  limb(ctx,[[23,155],[217,155]],1,"#8a7d69");
-  if(["wall","calf"].includes(key)) limb(ctx,[[173,22],[173,155]],1,"#8a7d69");
-  const hip=[px,py],knee=[kx,ky],foot=[fx,fy];
-  const farKnee=key==="split"?[105,mix(121,141)]:key==="bird"?[109,151]:key==="singlebridge"?[140,mix(104,86)]:[kx-5,ky+2];
-  const farFoot=key==="split"?[86,150]:key==="bird"?[78,151]:key==="singlebridge"?[168,mix(94,76)]:[fx-5,fy+1];
-  limb(ctx,[hip,farKnee,farFoot],10,"#7b8176");
-  limb(ctx,[hip,knee],16,"#465148");
-  limb(ctx,[knee,foot],10,"#4c584e");
-  limb(ctx,[foot,[fx+7,fy]],6,"#394137");
-  limb(ctx,[[hx,hy+4],[sx,sy]],6,"#b08067");
-  limb(ctx,[[sx,sy],hip],19,"#65785e");
-  limb(ctx,[[sx,sy],[ex,ey]],9,"#98674f");
-  limb(ctx,[[ex,ey],[wx,wy]],7,"#b08067");
-  head(ctx,hx,hy,true);
-  if(amount>=.45){
-    if(key==="floorpush") movementArrow(ctx,[195,78],[195,112]);
-    if(key==="crunch") movementArrow(ctx,[33,136],[40,113]);
-    if(key==="revcrunch") movementArrow(ctx,[157,130],[138,114]);
+  ctx.strokeStyle="#36362f";
+  ctx.lineWidth=1.08;
+  ctx.lineJoin="round";
+  return ctx;
+}
+
+function drawPronePull(canvas,progress){
+  const ctx=sketchTransform(canvas,160,211);
+  ctx.translate(80,5);
+  ctx.strokeStyle="#b5a994";
+  ctx.strokeRect(-70,7,140,190);
+  ctx.strokeStyle="#36362f";
+  for(const side of [-1,1]){
+    const shoulder=[20*side,67];
+    const elbow=anglePoint([20,67],30,(-71+133*progress)*Math.PI/180);
+    const wrist=anglePoint(elbow,28,(-104+17*progress)*Math.PI/180);
+    sketchLeg(ctx,[10*side,122],[13*side,154],[14*side,181],[16*side,188]);
+    sketchArm(ctx,shoulder,[elbow[0]*side,elbow[1]],[wrist[0]*side,wrist[1]]);
+    sketchJoint(ctx,shoulder);
+    if(progress>.35) movementArrow(ctx,[59*side,57],[53*side,93]);
+  }
+  sketchPath(ctx,[[-6,61],[-20,67],[-21,78],[-10,103],[-10,108],[10,108],[10,103],[21,78],[20,67],[6,61]],"#f5f1e5");
+  sketchPath(ctx,[[-10,108],[-15,119],[-11,128],[11,128],[15,119],[10,108]],"#ebe4d3");
+  ctx.save();
+  ctx.strokeStyle="#857967";
+  sketchPath(ctx,[[-20,74],[0,70],[20,74]]);
+  sketchPath(ctx,[[-17,88],[0,93],[17,88]]);
+  ctx.setLineDash([2,2]);
+  sketchPath(ctx,[[0,64],[0,103],[0,123]]);
+  ctx.restore();
+  headTop(ctx);
+  ctx.restore();
+}
+
+function headTop(ctx){
+  sketchHead(ctx,[0,49],0);
+  sketchPath(ctx,[[0,58],[0,65]]);
+}
+
+function drawAction(canvas,key,progress){
+  if(key==="latpull") {drawPronePull(canvas,progress);return;}
+  const detailed=["crunch","revcrunch","floorpush"].includes(key);
+  const ctx=sketchTransform(canvas,detailed?190:238,detailed?95:175);
+  if(detailed) ctx.translate(-4,-76);
+  const [hx,hy,sx,sy,px,py,kx,ky,fx,fy,ex,ey,wx,wy]=poses[key][0].map((start,i)=>start+(poses[key][1][i]-start)*progress);
+  const p=key==="crunch"||key==="revcrunch"?poseCrunch(progress,key==="revcrunch"):key==="floorpush"?posePushup(progress):{
+    head:[hx,hy],shoulder:[sx,sy],ribs:[(2*sx+px)/3,(2*sy+py)/3],waist:[(sx+2*px)/3,(sy+2*py)/3],
+    hip:[px,py],knee:[kx,ky],ankle:[fx,fy],foot:[fx+7,fy],elbow:[ex,ey],wrist:[wx,wy],hand:[wx+4,wy],headAngle:0
+  };
+  ctx.save();
+  ctx.strokeStyle="#958a77";
+  sketchPath(ctx,detailed?[[15,156],[186,156]]:[[23,156],[217,156]]);
+  if(key==="wall"||key==="calf") sketchPath(ctx,[[173,22],[173,156]]);
+  ctx.restore();
+  const far=pnt=>[pnt[0]-4,pnt[1]];
+  sketchLeg(ctx,far(p.hip),far(p.knee),far(p.ankle),far(p.foot),true);
+  sketchLeg(ctx,p.hip,p.knee,p.ankle,p.foot);
+  sketchSolid(ctx,p.head,p.shoulder,3.3,3.6);
+  sketchTorso(ctx,p.shoulder,p.ribs,p.waist,p.hip);
+  sketchHead(ctx,p.head,p.headAngle);
+  sketchArm(ctx,p.shoulder,p.elbow,p.wrist,p.hand);
+  sketchJoint(ctx,p.shoulder);
+  if(progress>.30){
+    if(key==="floorpush") movementArrow(ctx,[179,103],[179,134]);
+    if(key==="crunch") movementArrow(ctx,[38,142],[44,122]);
+    if(key==="revcrunch") movementArrow(ctx,[154,120],[136,108]);
   }
   ctx.restore();
 }
@@ -749,7 +851,7 @@ function exercise(id, active) {
 function paintMotion(progress) {
   const {id}=dialogMode;
   const captions=poseCaptions[id]??["시작 자세","끝 자세"];
-  const caption=progress<0.5?captions[0]:captions[1];
+  const caption=progress<=0.06?captions[0]:progress>=0.84?captions[1]:"천천히 움직이는 구간";
   dialogMode.position=progress;
   if($("#motion-caption").textContent!==caption) $("#motion-caption").textContent=caption;
   drawAction($("#motion-canvas"),moves[id].pose,progress);
