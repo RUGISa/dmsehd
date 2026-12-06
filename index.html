@@ -331,7 +331,7 @@ const key = "rep-quest-v1";
 const schedules = {"2":[1,4], "3":[0,2,4], "4":[0,1,3,5]};
 const defaults = {push:"floorpush", level:"beginner", schedule:"3", time:60, focus:"upper-core"};
 const setupVersion=3;
-const startingTargets={floorpush:[8,11],squat:[12,16],deadbug:[6,8],pausepush:[5,8],revcrunch:[8,12]};
+const fixedReps={floorpush:10,revcrunch:10,deadbug:7,squat:14,prone:12,pausepush:6,split:8};
 const benchmarkMoves=["floorpush","revcrunch"];
 const chestCoreDays={
   1:[["floorpush",3],["revcrunch",2],["deadbug",1],["squat",2],["prone",2]],
@@ -418,21 +418,7 @@ function challengeQuest(profile,date,day) {
   }
   quest.minutes=index===7?15:index===1?35:45;
   const preset=chestCoreDays[index];
-  const pushRead=readiness("floorpush",day,3);
-  quest.plan=preset.filter(([id])=>id!=="pausepush" || pushRead.type!=="ease").map(([id,sets])=>{
-    const m=moves[id];
-    const read=readiness(id,day,sets);
-    const [startMin,startMax]=startingTargets[id]??m.goal;
-    const benchmark=benchmarkMoves.includes(id) && (index===1 || index===7);
-    const reduced=read.type==="ease";
-    const lastMax=orderedDays().find(([priorDay,prior])=>priorDay<day && prior.done && !prior.pain && logFor(prior,id).length>=2)?.[1].plan.find(item=>item.id===id)?.max ?? startMax;
-    const max=benchmark ? startMax : reduced ? Math.max(3,lastMax-2) : Math.min(startMax+2,lastMax+(read.type==="reps"?1:0));
-    return {id,sets:reduced && !benchmark ? Math.max(1,sets-1) : sets,
-      min:Math.min(startMin,max-1),max,
-      hard:!reduced && index!==7 && benchmarkMoves.includes(id),
-      reason:benchmark?"첫 세트는 비교 기록이에요. 두 날 모두 같은 자세와 속도를 쓰고, 2회 여유가 남는 지점에서 멈춰요.":read.text,
-      type:benchmark?"benchmark":read.type};
-  });
+  quest.plan=preset.map(([id,sets])=>({id,sets,reps:fixedReps[id]}));
   return quest;
 }
 function dayIndex(date) { return (date.getDay()+6)%7; }
@@ -440,46 +426,25 @@ function orderedDays() { return Object.entries(state.days).sort(([a],[b]) => b.l
 function logFor(quest,id) { return quest.logs[id] ?? []; }
 function count(quest) { return Object.values(quest.logs).flat().length; }
 function total(quest) { return quest.plan.reduce((sum,item) => sum+item.sets,0); }
-function xpFor(quest) { return quest.done && !quest.pain ? (quest.kind==="rest" ? 10 : count(quest) >= total(quest) ? 40 : 25) : 0; }
+function xpFor(quest) { return quest.done && !quest.pain ? (quest.kind==="rest" ? 10 : count(quest) >= total(quest) ? 40 : quest.closedIncomplete ? 0 : 25) : 0; }
 function fmtDate(date) { return new Intl.DateTimeFormat("ko-KR",{month:"long",day:"numeric",weekday:"short"}).format(date); }
-function targets(item) { return item.min + "–" + item.max + "회" + (moves[item.id].perSide ? "씩" : "") + " × " + item.sets + "세트"; }
+function targetReps(item) {
+  if (item.reps) return item.reps;
+  const fallback=fixedReps[item.id] ?? moves[item.id].goal[0];
+  return item.max ? Math.min(fallback,item.max) : fallback;
+}
+function repLabel(item) { return targetReps(item) + (moves[item.id].perSide ? "회씩" : "회"); }
+function targets(item) { return repLabel(item)+" × "+item.sets+"세트"; }
+function questStatus(quest) {
+  if (quest.pain) return "중단";
+  if (!quest.done || (quest.kind!=="rest" && count(quest)<total(quest))) return "미완료";
+  return "완료";
+}
 function rank() {
   const xp = Object.values(state.days).reduce((sum,quest) => sum+xpFor(quest),0);
   $("#rank").textContent = "LV. " + (Math.floor(xp/100)+1);
   $("#xp").textContent = xp + " XP";
   $("#level-progress").value = xp%100;
-}
-
-function readiness(id, date, sets) {
-  const recent = orderedDays().filter(([day,quest]) => day<date && quest.done && !quest.pain)
-    .flatMap(([,quest]) => {
-      const previous = quest.plan.find(item => item.id===id);
-      const logs = logFor(quest,id);
-      if (!previous || logs.length<2) return [];
-      return [{previous,logs}];
-    }).slice(0,3);
-  if (!recent.length) return {type:"new", text:"처음에는 자세를 유지하면서 2~3회 더 할 수 있는 강도로 시작해요."};
-  const latest = recent[0];
-  const comparable = recent;
-  const evidence = comparable.reduce((model,sample,i) => {
-    const logs = sample.logs;
-    const factor = 1/(i+1);
-    const ready = logs.filter(log => log.reps>=sample.previous.max && log.reserve>=2).length / logs.length;
-    const hard = logs.filter(log => log.reps<sample.previous.min || log.reserve===0).length / logs.length;
-    return {ready:model.ready+factor*ready, hard:model.hard+factor*hard, sum:model.sum+factor};
-  },{ready:0,hard:0,sum:0});
-  const latestLogs = latest.logs;
-  if (latestLogs.some(log => log.reserve===0) || (evidence.sum && evidence.hard/evidence.sum>=0.5)) {
-    return {type:"ease",text:"최근 목표 횟수가 버거웠어요. 횟수 범위의 낮은 쪽에서 시작하고 필요하면 동작 범위를 줄여요."};
-  }
-  const readyTwice = comparable.length>=2 && comparable.slice(0,2).every(sample => {
-    const logs = sample.logs;
-    return logs.length===sample.previous.sets && logs.every(log => log.reps>=sample.previous.max && log.reserve>=2);
-  });
-  if(sets && readyTwice && evidence.ready/evidence.sum>=0.8) {
-    return {type:"reps",text:"두 번 연속 목표 상단을 여유 있게 달성해 반복 목표 상단을 1회 높였어요. 자세가 흐트러지면 기존 횟수로 진행해요."};
-  }
-  return {type:"keep",text:"최근 기록을 반영했어요. 같은 강도로 범위 안에서 진행하고 2회 정도 여유를 남겨요."};
 }
 
 function makeQuest(profile, date, firstTraining = false) {
@@ -506,18 +471,11 @@ function makeQuest(profile, date, firstTraining = false) {
   const selected = kind==="full" && max===3 ? ids.slice(0,3) : ids.slice(0,max);
   if (kind==="full" && max===3 && profile.focus==="lower" && slot%2===1) selected[0]=ids[3];
   const lowerVolume = profile.level==="beginner" || profile.time===20;
-  quest.plan = selected.map(id => {
-    const sets = lowerVolume ? 2 : preferred.includes(moves[id].area) || profile.time===50 ? 3 : 2;
-    const read = readiness(id,day,sets);
-    const [low,high] = moves[id].goal;
-    const increase = read.type==="reps" ? 1 : 0;
-    const baseline=startingTargets[id];
-    const prevMax = orderedDays().find(([previousDay,q]) => previousDay<day && q.done && !q.pain && logFor(q,id).length>=2)?.[1].plan.find(item => item.id===id)?.max ?? high;
-    const maxRep = read.type==="ease" ? Math.max(3,prevMax-2) : read.type==="new" ? (baseline?.[1]??high) : Math.min(18,prevMax+increase);
-    const atCap = read.type==="reps" && prevMax>=18;
-    return {id,sets,min:Math.min(baseline?.[0]??low,maxRep-1),max:maxRep,
-      reason:atCap?"반복 목표 상단을 18회로 유지했어요. 동작을 천천히 하고 자세를 유지하며 진행해요.":read.text,type:read.type};
-  });
+  quest.plan = selected.map(id => ({
+    id,
+    sets:lowerVolume ? 2 : preferred.includes(moves[id].area) || profile.time===50 ? 3 : 2,
+    reps:fixedReps[id]??moves[id].goal[0]
+  }));
   return quest;
 }
 
@@ -552,7 +510,7 @@ function challengePanel(todayKey) {
   const dates=sevenDays.map((label,i)=>{
     const day=addDays(state.challenge.start,i);
     const quest=state.days[day];
-    const status=quest?.pain?"중단":quest?.done?"완료":day<todayKey?"미완료":day===todayKey?"오늘":"예정";
+    const status=quest?.done?questStatus(quest):day<todayKey?"미완료":day===todayKey?"오늘":"예정";
     return `<li ${day===todayKey?'aria-current="step"':""}><span class="stage-day">${i+1}일차</span><span>${quest?.recoveryOverride?"회복":label}</span><small>${status}</small></li>`;
   }).join("");
   const last=addDays(state.challenge.start,6);
@@ -568,8 +526,7 @@ function challengeResults() {
     const before=start && logFor(start,id)[0];
     const after=end && logFor(end,id)[0];
     if(!before || !after || start.pain || end.pain) return `<li><b>${moves[id].name}</b> · 비교할 기록 부족</li>`;
-    const reserve = log => log.reserve===4?"4회 이상":log.reserve+"회";
-    return `<li><b>${moves[id].name}</b><br>1일차 ${before.reps}회 · 여유 ${reserve(before)}<br>7일차 ${after.reps}회 · 여유 ${reserve(after)}</li>`;
+    return `<li><b>${moves[id].name}</b><br>1일차 ${before.reps}회 · 7일차 ${after.reps}회</li>`;
   }).join("");
   return `<div class="compare"><h3>첫날과 마지막 날</h3><ul>${comparison}</ul><p>횟수와 여유는 운동 수행 기록이에요. 이 기록만으로 근육 크기 변화는 판단하기 어려워요.</p></div>`;
 }
@@ -581,7 +538,7 @@ function today() {
   const maximum=total(quest);
   const isRest=quest.kind==="rest";
   const waiting=dateKey(today)<state.challenge.start;
-  const status=quest.pain?"중단":quest.done?"완료":"";
+  const status=quest.done?questStatus(quest):"";
   const title=quest.challenge?`가슴·복근 · ${quest.challenge}일차`:"오늘의 퀘스트";
   const rows=isRest?`<div class="quest-rest"><h2>회복</h2><p>${quest.pain?"통증으로 운동을 멈췄어요.":"오늘은 근력 운동을 쉬어요."}</p></div>`:
     `<ul class="quest-list">${quest.plan.map(item=>moveRow(item,quest)).join("")}</ul>`;
@@ -608,13 +565,13 @@ function moveRow(item,quest) {
 function logView() {
   const logged = orderedDays().filter(([,q])=>q.done || count(q));
   const recorded = logged.reduce((sum,[,q])=>sum+count(q),0);
-  const completed = logged.filter(([,q])=>q.done && q.kind!=="rest" && !q.pain).length;
+  const completed = logged.filter(([,q])=>q.kind!=="rest" && questStatus(q)==="완료").length;
   const xp = logged.reduce((sum,[,q])=>sum+xpFor(q),0);
   content.innerHTML='<header class="subhead"><h1>운동 기록</h1></header>'+
     `<div class="stats"><div class="panel"><span class="label">훈련 완료</span><strong>${completed}일</strong></div>
     <div class="panel"><span class="label">누적 세트</span><strong>${recorded}</strong></div><div class="panel"><span class="label">누적 XP</span><strong>${xp}</strong></div></div>`+
-    (logged.length?logged.map(([day,q])=>`<details class="log"><summary>${day} · ${quests[q.kind]} · ${q.pain?"중단":q.done?"완료":"미완료"}</summary>
-    ${q.kind==="rest"?'<p class="muted">회복 퀘스트 완료 · +10 XP</p>':`<ul>${q.plan.filter(item=>logFor(q,item.id).length).map(item=>`<li><b>${moves[item.id].name}</b><br><span class="muted">${logFor(q,item.id).map(log=>`${log.reps}회${moves[item.id].perSide?"씩":""} · ${log.reserve===4?"4+회":log.reserve+"회"} 여유`).join(" / ")}</span></li>`).join("") || "<li>기록한 세트가 없어요.</li>"}</ul>`}</details>`).join(""):'<div class="empty">아직 운동 기록이 없어요.</div>')+challengePanel(dateKey())+'<a class="reference" href="#sources" data-action="sources">운동 기준과 참고 자료</a>';
+    (logged.length?logged.map(([day,q])=>`<details class="log"><summary>${day} · ${quests[q.kind]} · ${questStatus(q)}</summary>
+    ${q.kind==="rest"?'<p class="muted">회복 퀘스트 완료 · +10 XP</p>':`<ul>${q.plan.filter(item=>logFor(q,item.id).length).map(item=>`<li><b>${moves[item.id].name}</b><br><span class="muted">${logFor(q,item.id).map(log=>`${log.reps}회${moves[item.id].perSide?"씩":""}`).join(" / ")}</span></li>`).join("") || "<li>기록한 세트가 없어요.</li>"}</ul>`}</details>`).join(""):'<div class="empty">아직 운동 기록이 없어요.</div>')+challengePanel(dateKey())+'<a class="reference" href="#sources" data-action="sources">운동 기준과 참고 자료</a>';
 }
 
 function viewName() {
@@ -665,14 +622,8 @@ function exercise(id, active) {
   const muscleNotes=[...primary,...assist].map((group,i)=>
     `<div class="muscle-entry ${i>=primary.length?"assist":""}"><span>${i+1}</span><div><b>${muscles[group]}</b><p>${muscleRoles[m.pose][i]}</p></div></div>`).join("");
   const logging = canLog ? `<form id="set-form" class="set-form" data-id="${id}" data-day="${dateKey()}">
-  <h3>${logs.length+1}세트 기록 <span class="label">/ ${item.sets}세트</span></h3>
-  <p class="status-text muted" style="margin:8px 0">${item.type==="benchmark" && logs.length ? "첫 세트와 같은 자세로 진행해요." : item.reason}</p>
-  ${item.hard && logs.length+1===item.sets && item.sets>1 ? '<p class="label"><strong>마지막 세트.</strong> 같은 자세로 2회 더 할 수 있을 때 멈춰요.</p>' : ""}
-  <div class="fields"><label class="field">실제로 한 횟수${m.perSide?" (한쪽 기준)":""}
-    <input name="reps" type="number" min="1" max="100" inputmode="numeric" required placeholder="횟수" value="${logs.at(-1)?.reps??""}"></label>
-  <label class="field">더 할 수 있었던 횟수<select name="reserve" required><option value="">선택</option><option value="0">0회 · 한계였어요</option><option value="1">1회 정도</option><option value="2">2회 정도</option><option value="3">3회 정도</option><option value="4">4회 이상</option></select></label></div>
-  ${m.perSide?'<p class="status-text muted">양쪽을 마친 뒤 더 적게 한 쪽의 횟수를 기록해요.</p>':""}
-  <div class="actions"><button class="primary" type="submit">세트 저장</button><button class="ghost" type="button" data-action="pain">통증으로 중단</button></div></form>`:"";
+  <h3>${logs.length+1} / ${item.sets}세트</h3>
+  <div class="actions"><button class="primary" type="submit">${repLabel(item)} 완료</button><button class="ghost" type="button" data-action="pain">통증으로 중단</button></div></form>`:"";
   showDialog(m.name,areas[m.area],`${item?`<p class="label">목표 ${targets(item)} · 세트 사이 ${m.rest}초 휴식</p>`:""}
   <div class="demo">
   <div class="demo-tabs" role="group" aria-label="자세와 근육"><button class="ghost" data-action="anatomy-view" data-figure="motion" aria-pressed="true">자세</button>
@@ -730,7 +681,7 @@ function restTimer(quest,item,day,message) {
 }
 
 function confirmPartial() {
-  showDialog("오늘 운동 마치기","훈련",'<p>기록한 세트를 저장하고 오늘 퀘스트를 마쳐요.</p><div class="actions"><button class="primary" data-action="finish">기록하고 끝내기</button><button class="ghost" data-action="close">계속 운동하기</button></div>',{kind:"partial",day:dateKey()});
+  showDialog("오늘 운동 마치기","훈련",'<p>지금까지 한 세트는 저장되고 오늘 퀘스트는 미완료로 남아요.</p><div class="actions"><button class="primary" data-action="finish">기록하고 끝내기</button><button class="ghost" data-action="close">계속 운동하기</button></div>',{kind:"partial",day:dateKey()});
 }
 
 function finish() {
@@ -739,7 +690,9 @@ function finish() {
   if (dialogMode?.day && dialogMode.day!==dateKey()) {go("today");notify("날짜가 바뀌었어요. 새 퀘스트를 열어주세요.");return;}
   quest.done=true;
   go("today");
-  saveMessage(`퀘스트 완료 · +${xpFor(quest)} XP`);
+  const complete=questStatus(quest)==="완료";
+  if(!complete) quest.closedIncomplete=true;
+  saveMessage(complete?`퀘스트 완료 · +${xpFor(quest)} XP`:"오늘 퀘스트 미완료 · 수행한 세트를 저장했어요.");
 }
 
 function pain() {
@@ -757,7 +710,7 @@ function stop() {
 }
 
 function sources() {
-  showDialog("운동 기준 및 참고 자료","REP QUEST",`<p>프로필로 시작 루틴을 정하고 최근 최대 3번의 완료 기록에서 횟수와 남은 여유를 비교해 동작별 목표를 조절해요. 7일 챌린지의 첫날과 마지막 날은 같은 동작으로 수행을 비교해요. 단기간의 외형 변화는 근성장만을 의미하지 않아요.</p>
+  showDialog("운동 기준 및 참고 자료","REP QUEST",`<p>퀘스트의 횟수와 세트 수는 정해져 있어요. 완료한 세트만 기록하세요. 단기간의 외형 변화는 근성장만을 의미하지 않아요.</p>
     <ul class="steps"><li><a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener noreferrer">ACSM 근력 운동 지침</a></li><li><a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/weight-training/art-20045842" target="_blank" rel="noopener noreferrer">Mayo Clinic 운동 자세와 안전</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/26280652/" target="_blank" rel="noopener noreferrer">초기 근력 운동과 일시적 부종 연구</a></li></ul>`,{kind:"sources"});
 }
 
@@ -787,7 +740,6 @@ document.addEventListener("submit",event=>{
   const form=event.target;
   if(form.id!=="set-form") return;
   event.preventDefault();
-  const data=Object.fromEntries(new FormData(form));
   if (form.dataset.day!==dateKey()) {
     go("today");
     notify("날짜가 바뀌었어요. 새 퀘스트를 열어주세요.");
@@ -796,9 +748,7 @@ document.addEventListener("submit",event=>{
   const quest=todayQuest();
   const item=quest?.plan.find(entry=>entry.id===form.dataset.id);
   if (!item || quest.done || logFor(quest,item.id).length>=item.sets) return;
-  const log = {reps:Number(data.reps),reserve:Number(data.reserve)};
-  if (!Number.isInteger(log.reps) || log.reps<1 || log.reps>100 || data.reserve==="" || ![0,1,2,3,4].includes(log.reserve)) return;
-  (quest.logs[item.id]??=[]).push(log);
+  (quest.logs[item.id]??=[]).push({reps:targetReps(item)});
   const persisted=remember();
   render();
   restTimer(quest,item,form.dataset.day,persisted ? "세트를 저장했어요." : "브라우저 저장에 실패했어요. 이 탭을 닫으면 세트 기록이 사라질 수 있어요.");
