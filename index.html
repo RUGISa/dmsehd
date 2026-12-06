@@ -43,8 +43,10 @@ const moves = {
   prone: move("엎드려 W 당기기","pull","home",[10,15],60,"prone",["엎드려 이마를 수건에 가볍게 대고 팔꿈치를 굽혀요.","쇄골을 넓게 펴고 팔꿈치를 옆구리 쪽으로 천천히 당겨 W 모양을 만들어요.","잠깐 멈췄다가 팔을 천천히 앞으로 돌려요."],"목을 들거나 허리를 크게 꺾지 않아요."),
   bridge: move("글루트 브리지","hip","home",[10,15],60,"bridge",["누워서 무릎을 굽히고 발을 골반너비로 두어요.","발을 눌러 엉덩이를 들어 어깨부터 무릎까지 이어지는 선을 만들어요.","엉덩이를 조인 뒤 천천히 내려와요."],"높이를 욕심내면 허리가 꺾일 수 있어요."),
   split: move("스플릿 스쿼트","leg","home",[8,12],90,"split",["두 발을 앞뒤로 벌리고 좌우로도 조금 띄워 균형을 잡아요.","상체를 세운 채 양쪽 무릎을 굽혀 아래로 내려가요.","앞발 전체로 바닥을 눌러 일어나고 반대쪽도 반복해요."],"균형이 흔들리면 벽을 손끝으로 가볍게 짚어요.",true),
-  floorpush: move("바닥 푸시업","push","home",[6,12],90,"floorpush",["어깨보다 조금 넓게 바닥을 짚고 몸통을 곧게 만들어요.","팔꿈치를 몸통에서 약간 벌린 채 가슴을 바닥에 가까이 내려요.","바닥을 밀어 시작 자세로 돌아와요."],"몸통을 곧게 유지하기 어렵다면 벽 푸시업으로 돌아가요."),
+  floorpush: move("바닥 푸시업","push","home",[6,12],120,"floorpush",["어깨보다 조금 넓게 바닥을 짚고 몸통을 곧게 만들어요.","팔꿈치를 몸통에서 약간 벌린 채 가슴을 바닥에 가까이 내려요.","바닥을 밀어 시작 자세로 돌아와요."],"몸통을 곧게 유지하기 어렵다면 벽 푸시업으로 돌아가요."),
   closepush: move("좁은 손 푸시업","arm","home",[5,8],90,"closepush",["손을 어깨너비 정도 또는 그보다 조금 안쪽에 두고, 머리부터 발뒤꿈치까지 곧게 만들어요.","팔꿈치가 옆구리 뒤쪽을 향하도록 굽히고, 편한 깊이까지만 내려가요.","손바닥 전체로 밀어 올라오고, 허리가 처지는 순간 세트를 끝내요."],"손이 서로 닿을 만큼 모을 필요는 없어요. 버겁거나 손목이 불편하면 손 간격을 넓히고 무리하지 않아요."),
+  pausepush: move("정지 푸시업","push","home",[5,8],120,"floorpush",["바닥 푸시업 자세로 머리부터 발뒤꿈치까지 길게 유지해요.","2초에 걸쳐 내려가고 가슴이 바닥에 닿기 전에 1초간 멈춰요.","허리를 꺾지 않고 바닥을 밀어요."],"깊이보다 정지 중에도 몸통이 곧게 유지되는 게 중요해요."),
+  revcrunch: move("리버스 크런치","core","home",[8,12],75,"revcrunch",["등을 대고 누워 무릎과 엉덩이를 약 90도로 굽혀요. 손은 바닥에 가볍게 둬요.","숨을 내쉬며 골반을 갈비뼈 쪽으로 말아 꼬리뼈만 조금 들어요.","골반을 천천히 내려 시작 자세로 돌아와요."],"무릎을 반동으로 차거나 목을 들어 올리지 않아요."),
   deadbug: move("데드버그","core","home",[6,10],60,"deadbug",["누워서 손을 천장으로 뻗고 무릎을 들어요.","숨을 내쉬며 한쪽 팔과 반대쪽 다리를 천천히 뻗어요.","허리의 위치를 유지할 수 있는 범위에서 움직인 뒤 반대쪽으로 바꿔요."],"허리가 뜨기 시작하면 팔이나 다리를 덜 내려요.",true),
   kneepush: move("무릎 푸시업","push","home",[6,12],90,"kneepush",["어깨보다 조금 넓게 손을 짚고 무릎을 바닥에 대요.","머리부터 무릎까지 곧게 유지하며 가슴을 바닥 가까이 내려요.","손으로 바닥을 밀며 올라와요."],"엉덩이가 뒤로 빠지거나 허리가 처지지 않게 해요."),
   reverse: move("엎드려 리버스 스노우엔젤","pull","home",[8,12],60,"reverse",["엎드려 팔을 양옆에 두고 이마를 가볍게 받쳐요.","팔을 바닥에서 살짝 들어 머리 위쪽으로 천천히 원을 그려요.","팔이 편하게 닿는 범위까지만 움직이고 다시 옆구리로 돌아와요."],"팔을 높이 들려고 허리를 꺾지 않아요."),
@@ -61,6 +63,7 @@ const poses = {
   bridge: [[56,133,76,139,114,140,148,115,171,151,90,147,118,151],[56,133,76,139,112,116,148,96,171,151,90,147,118,151]],
   split: [[120,27,120,47,120,91,145,117,161,151,120,71,120,97],[125,50,125,70,122,115,155,120,160,151,124,91,124,115]],
   floorpush: [[169,73,153,86,111,106,78,124,47,149,157,119,159,151],[169,111,153,122,111,130,78,138,47,149,136,137,159,151]],
+  revcrunch: [[55,134,76,141,119,143,125,108,160,108,104,147,129,150],[55,134,76,141,110,130,107,100,138,98,104,147,129,150]],
   deadbug: [[55,134,76,139,119,141,122,101,158,103,78,110,81,80],[55,134,76,139,119,141,148,125,180,125,56,114,36,94]],
   kneepush: [[168,75,151,90,111,109,87,151,50,149,156,120,157,151],[168,113,151,123,112,133,87,151,50,149,135,136,157,151]],
   reverse: [[170,123,152,132,109,137,80,138,48,138,124,131,98,133],[170,123,152,132,109,137,80,138,48,138,177,126,206,125]],
@@ -91,6 +94,7 @@ const activation = {
   bridge:[["glute"],["ham","abs"]],
   singlebridge:[["glute"],["ham","oblique"]],
   deadbug:[["abs","oblique"],[]],
+  revcrunch:[["abs"],["oblique"]],
   bird:[["erector","glute"],["oblique","shoulder"]],
   calf:[["calf"],[]]
 };
@@ -312,6 +316,7 @@ const muscleRoles = {
   reverse:["팔이 옆을 지날 때 어깨뼈의 위치를 잡아요.","윗팔이 뒤로 들린 상태를 유지하도록 도와요.","팔이 머리 위쪽에서 옆구리 쪽으로 내려올 때 힘을 보태요."],
   bridge:["엉덩이에서 고관절을 펴고 골반을 들어요.","허벅지 뒤에서 고관절을 펴는 힘을 보태요.","골반과 갈비뼈를 잡아 허리가 과하게 꺾이는 것을 줄여요."],
   singlebridge:["바닥을 딛는 쪽 엉덩이로 골반을 들어요.","딛는 다리의 허벅지 뒤가 고관절을 펴는 데 힘을 보태요.","들어 올린 다리 쪽으로 골반이 돌아가는 것을 제어해요."],
+  revcrunch:["갈비뼈와 골반 사이를 좁혀 꼬리뼈를 살짝 들어 올려요.","몸통이 한쪽으로 돌아가지 않게 도우면서 골반 말기에 힘을 보태요."],
   deadbug:["팔과 다리를 뻗을 때 갈비뼈가 들리거나 허리가 뜨지 않게 잡아요.","반대쪽 팔과 다리가 움직일 때 몸통이 한쪽으로 돌아가지 않게 잡아요."],
   bird:["척추 양옆에서 등을 중립에 가깝게 유지해요.","뻗는 다리의 고관절을 펴요.","뻗은 쪽으로 몸통과 골반이 돌아가는 것을 줄여요.","팔을 들어 길게 뻗은 상태를 유지해요."],
   calf:["종아리 뒤의 비복근과 가자미근이 발목을 움직여 뒤꿈치를 들어 올려요."]
@@ -325,10 +330,17 @@ muscleRoles.kneepush=muscleRoles.floorpush;
 const key = "rep-quest-v1";
 const schedules = {"2":[1,4], "3":[0,2,4], "4":[0,1,3,5]};
 const defaults = {push:"floorpush", level:"beginner", schedule:"3", time:60, focus:"upper-core"};
-const setupVersion=2;
-const startingTargets={floorpush:[8,11],squat:[12,16],deadbug:[6,8],closepush:[5,8]};
+const setupVersion=3;
+const startingTargets={floorpush:[8,11],squat:[12,16],deadbug:[6,8],pausepush:[5,8],revcrunch:[8,12]};
+const benchmarkMoves=["floorpush","revcrunch"];
+const chestCoreDays={
+  1:[["floorpush",3],["revcrunch",2],["deadbug",1],["squat",2],["prone",2]],
+  3:[["floorpush",3],["pausepush",1],["revcrunch",2],["deadbug",2],["squat",2],["prone",2]],
+  5:[["floorpush",2],["pausepush",1],["revcrunch",2],["deadbug",2],["split",2],["prone",2]],
+  7:benchmarkMoves.map(id=>[id,1])
+};
 const quests = {full:"전신 훈련", upper:"상체 훈련", lower:"하체 훈련", rest:"회복일"};
-const sevenDays = ["기준 기록","회복","전신 훈련","회복","전신 훈련","회복","다시 측정"];
+const sevenDays = ["기준 기록","회복","가슴·복근","회복","가슴·복근","회복","다시 측정"];
 const pools = {
   full:["squat","push","prone","bridge","deadbug"],
   upper:["push","prone","reverse","deadbug","bird"],
@@ -405,26 +417,21 @@ function challengeQuest(profile,date,day) {
     return quest;
   }
   quest.minutes=index===7?15:index===1?35:45;
-  const accessory=index===5?"split":"bridge";
-  const exercises=["squat",fixed.push,"prone",accessory,"deadbug"];
-  const ids=index===7?exercises.slice(0,2):index===1?exercises:[...exercises,"closepush"];
-  const focusAreas={"upper-core":["push","core"]};
-  const priority=focusAreas[profile.focus] ?? [];
-  const volume=2;
-  quest.plan=ids.map((id,position)=>{
+  const preset=chestCoreDays[index];
+  const pushRead=readiness("floorpush",day,3);
+  quest.plan=preset.filter(([id])=>id!=="pausepush" || pushRead.type!=="ease").map(([id,sets])=>{
     const m=moves[id];
-    const [min,max]=m.goal;
-    const benchmark=position<2 && (index===1 || index===7);
-    const previousItem=quest.plan.find(item=>item.id===id);
-    const read=previousItem ?? {min,max,reason:"반복 수를 채우기 위해 자세를 무리해서 바꾸지 않아요.",type:"new"};
-    const [startMin,startMax]=startingTargets[id]??[min,max];
-    const useStartingTarget=benchmark || read.type==="new";
-    const plannedMax=useStartingTarget?startMax:read.max;
-    const plannedMin=useStartingTarget?startMin:Math.min(read.min,plannedMax-1);
-    const sets=index===7?1:index>1 && id!=="closepush" && priority.includes(m.area)?3:volume;
-    return {id,sets,min:plannedMin,max:plannedMax,
-      reason:benchmark?"첫 세트는 기준 기록이에요. 같은 자세와 속도로 진행하고 2회 더 할 여유에서 멈춰요.":read.reason,
-      type:benchmark?"benchmark":read.type??"new"};
+    const read=readiness(id,day,sets);
+    const [startMin,startMax]=startingTargets[id]??m.goal;
+    const benchmark=benchmarkMoves.includes(id) && (index===1 || index===7);
+    const reduced=read.type==="ease";
+    const lastMax=orderedDays().find(([priorDay,prior])=>priorDay<day && prior.done && !prior.pain && logFor(prior,id).length>=2)?.[1].plan.find(item=>item.id===id)?.max ?? startMax;
+    const max=benchmark ? startMax : reduced ? Math.max(3,lastMax-2) : Math.min(startMax+2,lastMax+(read.type==="reps"?1:0));
+    return {id,sets:reduced && !benchmark ? Math.max(1,sets-1) : sets,
+      min:Math.min(startMin,max-1),max,
+      hard:!reduced && index!==7 && benchmarkMoves.includes(id),
+      reason:benchmark?"첫 세트는 비교 기록이에요. 두 날 모두 같은 자세와 속도를 쓰고, 2회 여유가 남는 지점에서 멈춰요.":read.text,
+      type:benchmark?"benchmark":read.type};
   });
   return quest;
 }
@@ -557,7 +564,7 @@ function challengePanel(todayKey) {
 function challengeResults() {
   const start=state.days[state.challenge.start];
   const end=state.days[addDays(state.challenge.start,6)];
-  const comparison=["squat",state.challenge.push].map(id=>{
+  const comparison=benchmarkMoves.map(id=>{
     const before=start && logFor(start,id)[0];
     const after=end && logFor(end,id)[0];
     if(!before || !after || start.pain || end.pain) return `<li><b>${moves[id].name}</b> · 비교할 기록 부족</li>`;
@@ -575,7 +582,7 @@ function today() {
   const isRest=quest.kind==="rest";
   const waiting=dateKey(today)<state.challenge.start;
   const status=quest.pain?"중단":quest.done?"완료":"";
-  const title=quest.challenge?`7일 훈련 · ${quest.challenge}일차`:"오늘의 퀘스트";
+  const title=quest.challenge?`가슴·복근 · ${quest.challenge}일차`:"오늘의 퀘스트";
   const rows=isRest?`<div class="quest-rest"><h2>회복</h2><p>${quest.pain?"통증으로 운동을 멈췄어요.":"오늘은 근력 운동을 쉬어요."}</p></div>`:
     `<ul class="quest-list">${quest.plan.map(item=>moveRow(item,quest)).join("")}</ul>`;
   const completion=quest.done?"" : isRest?'<button class="primary" data-action="finish">회복 완료</button>':
@@ -659,7 +666,8 @@ function exercise(id, active) {
     `<div class="muscle-entry ${i>=primary.length?"assist":""}"><span>${i+1}</span><div><b>${muscles[group]}</b><p>${muscleRoles[m.pose][i]}</p></div></div>`).join("");
   const logging = canLog ? `<form id="set-form" class="set-form" data-id="${id}" data-day="${dateKey()}">
   <h3>${logs.length+1}세트 기록 <span class="label">/ ${item.sets}세트</span></h3>
-  <p class="status-text muted" style="margin:8px 0">${item.reason}</p>
+  <p class="status-text muted" style="margin:8px 0">${item.type==="benchmark" && logs.length ? "첫 세트와 같은 자세로 진행해요." : item.reason}</p>
+  ${item.hard && logs.length+1===item.sets && item.sets>1 ? '<p class="label"><strong>마지막 세트.</strong> 같은 자세로 2회 더 할 수 있을 때 멈춰요.</p>' : ""}
   <div class="fields"><label class="field">실제로 한 횟수${m.perSide?" (한쪽 기준)":""}
     <input name="reps" type="number" min="1" max="100" inputmode="numeric" required placeholder="횟수" value="${logs.at(-1)?.reps??""}"></label>
   <label class="field">더 할 수 있었던 횟수<select name="reserve" required><option value="">선택</option><option value="0">0회 · 한계였어요</option><option value="1">1회 정도</option><option value="2">2회 정도</option><option value="3">3회 정도</option><option value="4">4회 이상</option></select></label></div>
