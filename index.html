@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101723"><meta name="description" content="집에서 하는 오늘의 맨몸 운동 퀘스트.">
+<title>REP QUEST — 오늘의 퀘스트</title>
+<style>
+:root{color-scheme:dark;--bg:#101723;--panel:#172232;--edge:#344760;--edge-soft:#26364b;--text:#edf3fb;--muted:#aebed1;--accent:#a9d4fb;--dark:#111c2a;--alert:#ffc4b2;--font:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.57 var(--font);min-height:100dvh}button,select,input{font:inherit}button,select,summary{cursor:pointer}a{color:inherit;text-decoration:none}button{min-height:42px;padding:8px 15px;border:1px solid transparent;border-radius:4px;font-weight:720}button.primary{color:var(--dark);background:var(--accent)}button.primary:hover{background:#c5e5ff}button.ghost{color:var(--text);background:transparent;border-color:#4d6480}button.ghost:hover{background:#24364f}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.23;letter-spacing:-.045em}small,.muted,.label{color:var(--muted)}.label{font-size:.88rem}.status-text{font-size:.9rem}.nums{font-variant-numeric:tabular-nums}
+.skip{position:absolute;top:-70px;left:12px;z-index:2;color:var(--dark);background:var(--accent);padding:8px}.skip:focus{top:8px}
+.masthead{border-bottom:1px solid var(--edge-soft)}.masthead-inner{max-width:1012px;margin:auto;display:flex;align-items:center;gap:34px;padding:16px 20px}.brand{font-size:1.17rem;font-weight:950;letter-spacing:-.075em;white-space:nowrap}.brand span{color:var(--accent);margin-left:.14em}nav{display:flex;gap:17px}nav a{color:var(--muted);font-size:.92rem;font-weight:720;padding:6px 0}nav a[aria-current]{color:var(--text);box-shadow:0 1px var(--accent)}
+.rank{margin-left:auto;min-width:110px}.rank-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.79rem}.rank-top strong{color:var(--accent)}.rank-top span{color:var(--muted)}progress{appearance:none;display:block;width:100%;height:4px;margin-top:5px;border:0;background:#364a66;color:var(--accent);overflow:hidden;border-radius:2px}progress::-webkit-progress-bar{background:#364a66}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}
+main{max-width:808px;margin:auto;padding:clamp(35px,8vw,82px) 18px 36px}.quest-header{margin-bottom:23px}.quest-header h1,.subhead h1{font-size:clamp(2.25rem,7vw,3.7rem);font-weight:900}.quest-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 17px;margin-top:9px;color:var(--muted);font-size:.94rem}.quest-meta b{color:var(--accent)}.quest-board{border-top:2px solid #719bc6;border-bottom:1px solid var(--edge);background:var(--panel)}
+.quest-list{margin:0;padding:0;list-style:none}.quest-list li+li{border-top:1px solid var(--edge)}.quest-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;border-radius:0;padding:15px 17px;text-align:left;color:var(--text);background:transparent}.quest-item:hover{background:#202f44}.quest-item:focus-visible{outline-offset:-3px}.quest-box{display:grid;place-items:center;width:20px;height:20px;border:1px solid #7191b7;border-radius:3px;color:var(--accent);font-size:.85rem}.quest-item.is-done .quest-box{background:#243f59}.quest-name{display:block;font-size:1.08rem;letter-spacing:-.035em;line-height:1.34}.quest-target{display:block;color:var(--accent);font-size:.89rem;margin-top:4px}.quest-count{text-align:right;color:var(--muted);font-size:.89rem;white-space:nowrap}.quest-item.is-done .quest-count{color:var(--accent)}.board-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;padding-top:14px}.board-bottom .label{max-width:64ch}.quest-rest{padding:18px}.quest-rest h2{font-size:1.18rem}.quest-rest p{color:var(--muted);margin-top:7px}
+.subhead{margin-bottom:21px}.subhead p{margin-top:7px}.panel,.log,.empty{border:1px solid var(--edge);padding:14px;background:var(--panel);border-radius:4px}.log{margin-bottom:8px}.log summary{font-weight:740}.log ul,.steps{padding-left:1.35em;margin-bottom:0}.log li,.steps li{margin-bottom:6px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}.stats strong{display:block;color:var(--accent);font-size:1.45rem}
+.challenge{margin:14px 0}.challenge>p,.challenge .secondary{margin-top:10px}.stage-list{list-style:none;margin:7px 0 0;padding:0}.stage-list li{display:grid;grid-template-columns:55px 1fr auto;gap:6px;padding:7px 5px;border-bottom:1px solid var(--edge)}.stage-list li[aria-current]{color:var(--accent)}.compare{margin-top:13px}.reference{display:inline-flex;font-size:.83rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-top:10px}
+dialog{width:min(700px,calc(100% - 22px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #5b7595;border-radius:6px;background:#162131;color:var(--text);overscroll-behavior:contain}dialog::backdrop{background:#090e17c7}#dialog-content{padding:clamp(13px,3vw,23px)}.dialog-top{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:9px}.dialog-top h2{font-size:clamp(1.52rem,4vw,2rem);margin-top:3px}.eyebrow{font-size:.84rem;color:var(--accent);font-weight:700}.dialog-top button{min-height:36px;padding:4px 11px}
+.demo{margin:13px 0 10px;border:1px solid #a59a82;border-radius:3px;background:#eeeade;color:#292922;overflow:hidden}.demo-tabs,.demo-controls{display:flex;gap:5px;padding:8px;justify-content:center}.demo-controls[hidden]{display:none}.demo button.ghost{border-color:#857d6b;color:#30332c;font-size:.84rem;min-height:35px;padding:4px 9px}.demo button.ghost[aria-pressed=true]{background:#353b33;color:#f8f2e2;border-color:#353b33}.demo button.ghost:hover:not([aria-pressed=true]){background:#e1dac9}.demo button:focus-visible{outline-color:#4b564a}.plates{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#cfc5b2}.plates figure{padding:4px 4px 8px;background:#eeeade;text-align:center}.plates figure img,.plates canvas{display:block;width:100%;height:auto}.plates figcaption{font-size:.83rem;font-weight:750;margin-top:2px}.demo>canvas{display:block;width:100%;height:clamp(188px,56vw,350px);object-fit:contain}.demo [hidden]{display:none}
+.notes{margin:16px 0}.notes h3{margin:12px 0 5px}.notes .steps{margin-top:6px}.muscles{display:grid;gap:6px}.muscle-entry{display:grid;grid-template-columns:23px minmax(0,1fr);gap:7px;color:#e8edf5;font-size:.93rem}.muscle-entry p{color:var(--muted)}.muscle-entry span{display:grid;place-items:center;align-self:start;width:22px;height:22px;border:1px solid #d4937a;color:#ffc6ae;border-radius:50%;font-size:.75rem;font-weight:800}.muscle-entry.assist span{border-color:#c8b27e;color:#f2dca7}.muscle-key{display:flex;gap:12px;color:var(--muted);font-size:.83rem;margin-bottom:8px}.muscle-key span:first-child::before,.muscle-key span:last-child::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:1px;background:#a34f3d}.muscle-key span:last-child::before{background:#ad8d50}.hint{margin-top:9px;padding-left:9px;border-left:2px solid #879db9;color:#dce7f4}
+.set-form{border-top:1px solid var(--edge);margin-top:16px;padding-top:12px}.set-form>p{margin:7px 0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:5px;font-size:.89rem;font-weight:720}.field input,.field select{width:100%;min-height:43px;padding:7px 9px;border:1px solid #58708c;border-radius:3px;background:#111b29;color:var(--text)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.timer{text-align:center;padding:12px 0;display:grid;gap:10px}.timer output{font-size:2.8rem;line-height:1;font-weight:900;color:var(--accent)}.timer .actions{justify-content:center}
+#toast{position:fixed;bottom:15px;right:15px;z-index:3;background:var(--accent);color:var(--dark);padding:9px 13px;max-width:calc(100% - 30px);border-radius:4px;font-weight:750}#toast:empty{display:none}#dialog-status:not(:empty){margin-top:8px}
+@media(max-width:480px){.masthead-inner{gap:15px;padding-inline:12px}.rank{min-width:84px}nav{gap:9px}main{padding-inline:12px}.quest-item{grid-template-columns:20px minmax(0,1fr) auto;gap:9px;padding:13px 10px}.quest-count{font-size:.78rem}.stats .panel{padding:8px}.fields{gap:7px}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 이동</a>
+<header class="masthead"><div class="masthead-inner"><a href="#today" class="brand">REP<span>QUEST</span></a><nav aria-label="메인 메뉴"><a href="#today" data-view="today">퀘스트</a><a href="#log" data-view="log">기록</a></nav><div class="rank" aria-label="레벨과 경험치"><div class="rank-top"><strong id="rank"></strong><span id="xp"></span></div><progress id="level-progress" max="100" value="0" aria-label="다음 레벨까지 경험치"></progress></div></div></header>
+<main id="main" tabindex="-1"><div id="view"></div></main>
+<dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+
+const areas = {leg:"하체", push:"가슴·어깨", pull:"등", hip:"엉덩이", core:"코어", arm:"팔"};
+const move = (name, area, gear, goal, rest, pose, steps, tip, perSide = false) =>
+  ({name, area, gear, goal, rest, pose, steps, tip, perSide});
+
+const moves = {
+  squat: move("맨몸 스쿼트","leg","home",[8,12],90,"squat",["발을 어깨너비 정도로 벌리고 발바닥 전체로 바닥을 눌러요.","무릎과 엉덩이를 함께 굽히며 편하게 내려갈 수 있는 깊이까지 내려가요.","무릎을 발끝 방향으로 유지하며 일어나요."],"발뒤꿈치가 뜨면 깊이를 줄여요."),
+  pushup: move("벽 푸시업","push","home",[8,12],75,"wall",["벽 앞에 서서 가슴 높이에 양손을 짚어요.","머리부터 발뒤꿈치까지 길게 유지하고 팔꿈치를 굽혀 벽에 가까워져요.","벽을 밀어 시작 자세로 돌아와요."],"쉬워지면 발을 벽에서 한 뼘씩 더 멀리 놓아 보세요."),
+  prone: move("엎드려 W 당기기","pull","home",[10,15],60,"prone",["엎드려 이마를 수건에 가볍게 대고 팔꿈치를 굽혀요.","쇄골을 넓게 펴고 팔꿈치를 옆구리 쪽으로 천천히 당겨 W 모양을 만들어요.","잠깐 멈췄다가 팔을 천천히 앞으로 돌려요."],"목을 들거나 허리를 크게 꺾지 않아요."),
+  bridge: move("글루트 브리지","hip","home",[10,15],60,"bridge",["누워서 무릎을 굽히고 발을 골반너비로 두어요.","발을 눌러 엉덩이를 들어 어깨부터 무릎까지 이어지는 선을 만들어요.","엉덩이를 조인 뒤 천천히 내려와요."],"높이를 욕심내면 허리가 꺾일 수 있어요."),
+  split: move("스플릿 스쿼트","leg","home",[8,12],90,"split",["두 발을 앞뒤로 벌리고 좌우로도 조금 띄워 균형을 잡아요.","상체를 세운 채 양쪽 무릎을 굽혀 아래로 내려가요.","앞발 전체로 바닥을 눌러 일어나고 반대쪽도 반복해요."],"균형이 흔들리면 벽을 손끝으로 가볍게 짚어요.",true),
+  floorpush: move("바닥 푸시업","push","home",[6,12],90,"floorpush",["어깨보다 조금 넓게 바닥을 짚고 몸통을 곧게 만들어요.","팔꿈치를 몸통에서 약간 벌린 채 가슴을 바닥에 가까이 내려요.","바닥을 밀어 시작 자세로 돌아와요."],"몸통을 곧게 유지하기 어렵다면 벽 푸시업으로 돌아가요."),
+  closepush: move("좁은 손 푸시업","arm","home",[5,8],90,"closepush",["손을 어깨너비 정도 또는 그보다 조금 안쪽에 두고, 머리부터 발뒤꿈치까지 곧게 만들어요.","팔꿈치가 옆구리 뒤쪽을 향하도록 굽히고, 편한 깊이까지만 내려가요.","손바닥 전체로 밀어 올라오고, 허리가 처지는 순간 세트를 끝내요."],"손이 서로 닿을 만큼 모을 필요는 없어요. 버겁거나 손목이 불편하면 손 간격을 넓히고 무리하지 않아요."),
+  deadbug: move("데드버그","core","home",[6,10],60,"deadbug",["누워서 손을 천장으로 뻗고 무릎을 들어요.","숨을 내쉬며 한쪽 팔과 반대쪽 다리를 천천히 뻗어요.","허리의 위치를 유지할 수 있는 범위에서 움직인 뒤 반대쪽으로 바꿔요."],"허리가 뜨기 시작하면 팔이나 다리를 덜 내려요.",true),
+  kneepush: move("무릎 푸시업","push","home",[6,12],90,"kneepush",["어깨보다 조금 넓게 손을 짚고 무릎을 바닥에 대요.","머리부터 무릎까지 곧게 유지하며 가슴을 바닥 가까이 내려요.","손으로 바닥을 밀며 올라와요."],"엉덩이가 뒤로 빠지거나 허리가 처지지 않게 해요."),
+  reverse: move("엎드려 리버스 스노우엔젤","pull","home",[8,12],60,"reverse",["엎드려 팔을 양옆에 두고 이마를 가볍게 받쳐요.","팔을 바닥에서 살짝 들어 머리 위쪽으로 천천히 원을 그려요.","팔이 편하게 닿는 범위까지만 움직이고 다시 옆구리로 돌아와요."],"팔을 높이 들려고 허리를 꺾지 않아요."),
+  calf: move("맨몸 카프 레이즈","leg","home",[12,18],60,"calf",["발을 골반너비로 두고 벽에 손끝을 대요.","발 앞부분을 바닥에 두고 뒤꿈치를 들어 올려요.","위에서 잠깐 멈춘 뒤 뒤꿈치를 천천히 내려요."],"발목이 바깥쪽으로 꺾이지 않게 해요."),
+  singlebridge: move("싱글 레그 브리지","hip","home",[6,10],75,"singlebridge",["누워서 한쪽 발을 바닥에 두고 반대쪽 다리는 들어요.","바닥의 발로 밀어 엉덩이를 들어요.","골반 높이를 좌우 같게 유지하며 내려오고 반대쪽도 반복해요."],"골반이 돌아가면 양발 글루트 브리지로 돌아가요.",true),
+  bird: move("버드독","core","home",[6,10],60,"bird",["양손과 양무릎을 바닥에 대고 등을 편하게 유지해요.","한쪽 팔과 반대쪽 다리를 길게 뻗어요.","골반을 움직이지 않고 돌아온 뒤 반대쪽을 반복해요."],"팔과 다리를 높이 올리기보다 길게 뻗어요.",true)
+};
+
+const upright = [120,27,120,47,120,91,123,119,118,150,124,72,130,99];
+const poses = {
+  squat: [upright,[137,56,137,76,104,105,139,122,118,150,155,88,171,84]],
+  wall: [[106,36,108,53,96,94,82,122,71,151,137,59,170,59],[137,38,134,56,110,97,90,125,71,151,147,80,170,59]],
+  prone: [[170,123,152,132,109,137,80,138,48,138,166,132,200,132],[170,123,152,132,109,137,80,138,48,138,125,120,148,110]],
+  bridge: [[56,133,76,139,114,140,148,115,171,151,90,147,118,151],[56,133,76,139,112,116,148,96,171,151,90,147,118,151]],
+  split: [[120,27,120,47,120,91,145,117,161,151,120,71,120,97],[125,50,125,70,122,115,155,120,160,151,124,91,124,115]],
+  floorpush: [[169,73,153,86,111,106,78,124,47,149,157,119,159,151],[169,111,153,122,111,130,78,138,47,149,136,137,159,151]],
+  deadbug: [[55,134,76,139,119,141,122,101,158,103,78,110,81,80],[55,134,76,139,119,141,148,125,180,125,56,114,36,94]],
+  kneepush: [[168,75,151,90,111,109,87,151,50,149,156,120,157,151],[168,113,151,123,112,133,87,151,50,149,135,136,157,151]],
+  reverse: [[170,123,152,132,109,137,80,138,48,138,124,131,98,133],[170,123,152,132,109,137,80,138,48,138,177,126,206,125]],
+  calf: [[105,27,105,47,105,91,107,119,106,150,139,59,170,59],[105,21,105,41,105,85,105,113,108,142,139,56,170,59]],
+  singlebridge: [[56,133,76,139,114,140,148,115,171,151,90,147,118,151],[56,133,76,139,112,116,148,96,171,151,90,147,118,151]],
+  bird: [[163,72,147,88,105,88,106,151,72,151,145,120,147,151],[163,72,147,88,105,88,74,88,42,88,176,85,205,85]]
+};
+poses.closepush=poses.floorpush;
+
+</script>
+<script>
+"use strict";
+
+const muscles = {
+  quad:"대퇴사두근", glute:"대둔근", ham:"햄스트링", calf:"종아리", chest:"대흉근", shoulder:"삼각근", frontDelt:"전면 삼각근",
+  rearDelt:"후면 삼각근", tri:"삼두근", abs:"복직근", oblique:"복사근", back:"중부 승모근·능형근", lat:"광배근", erector:"척추기립근"
+};
+
+const activation = {
+  squat:[["quad","glute"],["ham","abs"]],
+  split:[["quad","glute"],["ham","calf"]],
+  wall:[["chest","tri"],["frontDelt","abs"]],
+  kneepush:[["chest","tri"],["frontDelt","abs"]],
+  floorpush:[["chest","tri"],["frontDelt","abs"]],
+  closepush:[["tri","chest"],["frontDelt","abs"]],
+  prone:[["back","rearDelt"],["lat"]],
+  reverse:[["back","rearDelt"],["lat"]],
+  bridge:[["glute"],["ham","abs"]],
+  singlebridge:[["glute"],["ham","oblique"]],
+  deadbug:[["abs","oblique"],[]],
+  bird:[["erector","glute"],["oblique","shoulder"]],
+  calf:[["calf"],[]]
+};
+
+const anatomyInk = "#473f34";
+const floorInk = "#766e5e";
+const bodyShape = "M -24 5 Q -14 4 -7 0 L 7 0 Q 14 4 24 5 Q 30 15 23 32 L 17 47 Q 14 55 15 65 L 20 86 Q 22 93 15 99 Q 0 104 -15 99 Q -22 93 -20 86 L -15 65 Q -14 55 -17 47 L -23 32 Q -30 15 -24 5 Z";
+const block = (width, joint) => `M ${-width*.88} 0 Q ${-width*1.21} 18 ${-width} 40 Q ${-width*.85} 69 ${-joint} 95 Q 0 104 ${joint} 95 Q ${width*.85} 69 ${width} 38 Q ${width*1.12} 16 ${width*.86} 0 Q 0 -10 ${-width*.88} 0 Z`;
+const atlasLeg = {front:["quad","quad",null],rear:["ham","ham","calf"]};
+const atlasArm = {front:["frontDelt",null],rear:["rearDelt","tri"]};
+
+function tint(group, active) {
+  const isShoulder = ["frontDelt","rearDelt"].includes(group);
+  if(group && active[0].includes(group)) return "#b86b55";
+  if(group && (active[1].includes(group) || (isShoulder && active[1].includes("shoulder")))) return "#c9aa6b";
+  return "#e5ddcb";
+}
+
+function plate(ctx, path, group, active, x0, x1, fiberPaths = []) {
+  const shape = new Path2D(path);
+  ctx.fillStyle = tint(group,active);
+  ctx.fill(shape);
+  ctx.strokeStyle = anatomyInk;
+  ctx.lineWidth = 0.72;
+  ctx.stroke(shape);
+  ctx.save();
+  ctx.clip(shape);
+  ctx.strokeStyle = "#51463583";
+  ctx.lineWidth = 0.52;
+  for(const fiber of fiberPaths) ctx.stroke(new Path2D(fiber));
+  ctx.restore();
+}
+
+function transform(ctx, start, end, nominal, draw) {
+  const x=end[0]-start[0], y=end[1]-start[1];
+  const length=Math.hypot(x,y);
+  if(length<1) return;
+  ctx.save();
+  ctx.translate(start[0],start[1]);
+  ctx.rotate(Math.atan2(y,x)-Math.PI/2);
+  ctx.scale(1,length/nominal);
+  draw();
+  ctx.restore();
+}
+
+function torso(ctx, shoulder, hip, rear, active, width=1) {
+  transform(ctx,shoulder,hip,100,()=>{
+    ctx.scale(width,1);
+    plate(ctx,bodyShape,null,active,-25,25);
+    for(const side of [-1,1]) {
+      ctx.save();
+      ctx.scale(side,1);
+      if(rear) {
+        plate(ctx,"M 0 2 Q 10 4 23 8 L 19 27 L 11 36 L 1 27 Z","back",active,0,24,
+          ["M 1 8 Q 11 8 22 10","M 1 15 Q 11 13 20 16","M 2 23 L 17 20"]);
+        plate(ctx,"M 20 24 Q 26 27 19 48 L 11 72 L 4 62 L 8 43 Z","lat",active,4,24,
+          ["M 21 31 Q 12 45 7 61","M 22 38 Q 16 51 10 63"]);
+        plate(ctx,"M 2 29 Q 7 37 7 54 L 9 78 L 4 82 L 1 72 Z","erector",active,1,9,
+          ["M 4 32 L 5 78","M 6 42 L 7 76"]);
+        plate(ctx,"M 2 77 Q 12 72 19 82 Q 25 99 11 105 Q 1 108 1 97 Z","glute",active,0,21,
+          ["M 3 83 Q 13 85 22 91","M 2 90 Q 10 90 18 99","M 2 95 Q 9 95 14 104"]);
+      } else {
+        plate(ctx,"M 1 10 Q 10 5 22 9 Q 27 13 23 22 Q 18 38 2 36 Z","chest",active,0,24,
+          ["M 2 15 Q 15 12 23 17","M 2 21 Q 13 20 21 23","M 2 28 Q 12 28 17 29"]);
+        plate(ctx,"M 12 38 Q 20 36 22 30 Q 23 47 16 58 L 16 73 L 10 78 Q 12 62 12 38 Z","oblique",active,9,23,
+          ["M 14 42 L 21 47","M 13 49 L 19 53","M 13 57 L 17 60","M 12 66 L 16 69"]);
+        plate(ctx,"M 1 38 Q 5 36 11 39 L 11 66 Q 10 79 3 87 L 1 72 Z","abs",active,0,12,
+          ["M 1 48 Q 5 50 11 49","M 1 58 Q 5 60 11 59","M 1 68 Q 5 70 10 69","M 1 76 L 7 76"]);
+        plate(ctx,"M 10 78 Q 16 73 16 71 L 20 88 L 15 100 Q 9 103 4 97 Z",null,active,4,20);
+      }
+      ctx.restore();
+    }
+  });
+}
+
+function upperLeg(ctx,start,end,rear,active,width=1) {
+  transform(ctx,start,end,100,()=>{
+    ctx.scale(width,1);
+    plate(ctx,block(15,8),null,active,-16,16);
+    const group = atlasLeg[rear?"rear":"front"][0];
+    plate(ctx,"M -11 8 Q -3 0 0 12 Q 4 39 1 82 L -4 96 Q -12 80 -13 56 Q -17 26 -11 8 Z",
+      group,active,-15,2,["M -11 12 Q -4 46 -5 90","M -8 9 Q -2 43 -3 85","M -13 29 Q -11 64 -8 84"]);
+    plate(ctx,"M 0 10 Q 7 -1 13 12 Q 21 40 9 78 Q 6 94 1 94 Q 4 60 0 10 Z",
+      group,active,0,16,["M 6 7 Q 12 41 5 86","M 9 11 Q 16 39 9 72"]);
+  });
+}
+
+function lowerLeg(ctx,start,end,rear,active,width=1) {
+  transform(ctx,start,end,100,()=>{
+    ctx.scale(width,1);
+    plate(ctx,block(10,4),null,active,-11,11);
+    plate(ctx,"M -8 7 Q 0 -2 8 7 Q 15 29 7 52 Q 3 74 2 92 L -2 92 Q -3 76 -9 50 Q -15 27 -8 7 Z",
+      rear?"calf":null,active,-11,10,["M -4 8 Q -6 33 -2 73","M 4 8 Q 6 33 2 73","M 0 8 L 0 74"]);
+  });
+}
+
+function arm(ctx,start,elbow,hand,rear,active,width=1) {
+  transform(ctx,elbow,hand,100,()=>{
+    ctx.scale(width,1);
+    plate(ctx,block(6.7,3.9),null,active,-8,8,["M -3 4 Q -3 29 -1 91","M 3 5 Q 5 27 2 87"]);
+  });
+  transform(ctx,start,elbow,100,()=>{
+    ctx.scale(width,1);
+    plate(ctx,block(8,5),null,active,-9,9);
+    const [delt,tri] = atlasArm[rear?"rear":"front"];
+    plate(ctx,"M -8 3 Q 0 -14 8 3 Q 11 18 5 41 L -1 54 Q -8 41 -10 17 Z",delt,active,-10,10,
+      ["M -4 0 Q -4 24 0 50","M 3 0 Q 5 23 2 46"]);
+    plate(ctx,"M -7 29 Q -3 31 -1 48 Q 4 39 7 32 Q 11 52 6 82 L 2 98 L -4 94 Q -10 70 -7 29 Z",tri,active,-8,9,
+      ["M -4 41 Q -4 70 -2 92","M 4 43 Q 5 70 2 90"]);
+  });
+  cap(ctx,hand,4.2*width,6.7,null,active);
+}
+
+function cap(ctx,center,rx,ry,group,active) {
+  const [x,y]=center;
+  ctx.save();
+  ctx.translate(x,y);
+  plate(ctx,`M 0 ${-ry} C ${rx} ${-ry} ${rx*1.28} ${-ry/3} ${rx*.84} ${ry*.41} Q ${rx*.64} ${ry} 0 ${ry} Q ${-rx*.68} ${ry} ${-rx*.86} ${ry*.36} C ${-rx*1.26} ${-ry/3} ${-rx} ${-ry} 0 ${-ry} Z`,group,active,-rx,rx);
+  ctx.restore();
+}
+
+const atlasPoints = {
+  front:{quad:[20,151],abs:[4,96],oblique:[13,96],chest:[13,61],frontDelt:[26,48],shoulder:[26,48]},
+  rear:{glute:[12,127],ham:[18,150],calf:[17,189],rearDelt:[26,48],shoulder:[26,48],tri:[31,70],back:[14,59],lat:[15,85],erector:[4,99]}
+};
+
+function markAtlas(ctx,active,rear,cx,scale) {
+  const points=atlasPoints[rear?"rear":"front"];
+  const visible=active.flat().map((group,i)=>({n:i+1,point:points[group],strong:active[0].includes(group)})).filter(entry=>entry.point);
+  for(const [i,entry] of visible.entries()) {
+    const side=i%2===0?1:-1;
+    const x=cx+entry.point[0]*side*scale,y=5+entry.point[1]*scale;
+    const outside=cx+side*(98+12*Math.floor(i/2));
+    ctx.strokeStyle=entry.strong?"#8b432f":"#775d33";
+    ctx.lineWidth=1.3;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(x+side*26,y);
+    ctx.lineTo(outside,y);
+    ctx.stroke();
+    ctx.fillStyle=ctx.strokeStyle;
+    ctx.beginPath();
+    ctx.arc(x,y,2.8,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle="#eeeade";
+    ctx.beginPath();ctx.arc(outside,y,10,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle=ctx.strokeStyle;
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 12px system-ui";
+    ctx.fillText(String(entry.n),outside,y);
+  }
+}
+
+function drawAtlas(canvas,key,rear) {
+  const ctx=canvas.getContext("2d");
+  const active=activation[key];
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();
+  ctx.translate(canvas.width/2,5);
+  const scale=1.52;
+  ctx.scale(scale,scale);
+  cap(ctx,[0,18],10,13.2,null,active);
+  plate(ctx,"M -5 29 L -7 42 L 7 42 L 5 29 Z",null,active,-7,7);
+  for(const side of [-1,1]) {
+    const hip=[11*side,129], knee=[15*side,174], ankle=[17*side,216];
+    lowerLeg(ctx,knee,ankle,rear,active);
+    upperLeg(ctx,hip,knee,rear,active);
+    cap(ctx,[19*side,220],7,4,null,active);
+    arm(ctx,[24*side,48],[33*side,88],[37*side,123],rear,active);
+  }
+  torso(ctx,[0,43],[0,135],rear,active);
+  ctx.restore();
+  markAtlas(ctx,active,rear,canvas.width/2,scale);
+}
+
+function drawAction(canvas,key,amount) {
+  const ctx=canvas.getContext("2d");
+  const active=activation[key];
+  const mix=(a,b)=>a+(b-a)*amount;
+  const [hx,hy,sx,sy,px,py,kx,ky,fx,fy,ex,ey,wx,wy] = poses[key][0].map((a,i)=>mix(a,poses[key][1][i]));
+  const shoulder=[sx,sy], hip=[px,py], knee=[kx,ky], foot=[fx,fy], elbow=[ex,ey], wrist=[wx,wy];
+  const rear=["prone","reverse","bridge","singlebridge","bird","split","squat","calf"].includes(key);
+  const line=(a,b)=>{ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();};
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();
+  const scale=Math.min(canvas.width/244,canvas.height/177);
+  ctx.translate((canvas.width-240*scale)/2,(canvas.height-167*scale)/2);
+  ctx.scale(scale,scale);
+  ctx.strokeStyle=floorInk;
+  ctx.lineWidth=0.7;
+  line([22,156],[215,156]);
+  for(let x=26;x<216;x+=7) line([x,156],[x-3,160]);
+  if(["wall","calf"].includes(key)) line([173,20],[173,156]);
+  const farKnee=key==="split"?[105,mix(121,141)]:key==="bird"?[109,151]:key==="singlebridge"?[140,mix(104,86)]:[kx-7,ky+2];
+  const farFoot=key==="split"?[86,150]:key==="bird"?[78,151]:key==="singlebridge"?[168,mix(94,76)]:[fx-7,fy+1];
+  ctx.globalAlpha=.47;
+  lowerLeg(ctx,farKnee,farFoot,rear,active,.63);
+  upperLeg(ctx,[px-3,py],farKnee,rear,active,.63);
+  arm(ctx,[sx-3,sy+2],key==="bird"?[148,121]:[ex-5,ey+4],key==="bird"?[148,151]:[wx-4,wy+3],rear,active,.65);
+  ctx.globalAlpha=1;
+  lowerLeg(ctx,knee,foot,rear,active,.72);
+  upperLeg(ctx,hip,knee,rear,active,.72);
+  cap(ctx,[fx+3,fy],7,3.2,null,active);
+  torso(ctx,shoulder,hip,rear,active,.58);
+  ctx.strokeStyle=anatomyInk;
+  ctx.lineWidth=5;
+  line(shoulder,[hx,hy+3]);
+  cap(ctx,[hx,hy],7.4,9.2,null,active);
+  arm(ctx,[sx+1,sy+1],elbow,wrist,rear,active,.74);
+  ctx.restore();
+}
+
+const muscleRoles = {
+  squat:["허벅지 앞에서 무릎을 펴며 일어나는 힘을 만들어요.","엉덩이에서 고관절을 펴며 골반을 위로 올려요.","허벅지 뒤에서 무릎과 고관절이 흔들리지 않게 도와요.","갈비뼈와 골반 사이를 고정해 상체가 과하게 젖혀지지 않게 해요."],
+  split:["앞다리의 무릎을 펴면서 몸을 위로 밀어요.","앞다리 엉덩이에서 고관절을 펴고 골반이 틀어지지 않게 잡아요.","앞다리의 엉덩이 펴기와 무릎 안정에 관여해요.","앞발의 발목을 잡아 발이 좌우로 흔들리는 걸 줄여요."],
+  wall:["가슴 앞에서 윗팔을 몸통 쪽으로 모으며 벽을 밀어요.","팔 뒤쪽에서 팔꿈치를 펴요.","어깨 앞쪽에서 팔이 밀어내는 방향을 잡아요.","몸통을 잡아 허리가 먼저 벽 쪽으로 무너지지 않게 해요."],
+  floorpush:["가슴 앞에서 양팔을 몸통 쪽으로 모으며 바닥을 밀어요.","팔 뒤쪽에서 팔꿈치를 펴요.","어깨 앞쪽에서 윗팔이 밀어내는 움직임을 도와요.","갈비뼈와 골반을 잡아 몸통이 한 덩어리로 움직이게 해요."],
+  closepush:["팔꿈치를 몸통 가까이에서 펴며 바닥을 밀어요.","윗팔을 몸통 쪽으로 모으며 가슴도 밀어내는 힘을 보태요.","어깨 앞쪽에서 윗팔의 밀기 동작을 도와요.","골반과 갈비뼈를 고정하고 허리가 처지는 것을 줄여요."],
+  prone:["등 중앙에서 어깨뼈를 척추 쪽으로 모아요.","어깨 뒤쪽에서 윗팔을 뒤로 보내요.","팔꿈치를 옆구리 쪽으로 가져오는 구간을 도와요."],
+  reverse:["팔이 옆을 지날 때 어깨뼈의 위치를 잡아요.","윗팔이 뒤로 들린 상태를 유지하도록 도와요.","팔이 머리 위쪽에서 옆구리 쪽으로 내려올 때 힘을 보태요."],
+  bridge:["엉덩이에서 고관절을 펴고 골반을 들어요.","허벅지 뒤에서 고관절을 펴는 힘을 보태요.","골반과 갈비뼈를 잡아 허리가 과하게 꺾이는 것을 줄여요."],
+  singlebridge:["바닥을 딛는 쪽 엉덩이로 골반을 들어요.","딛는 다리의 허벅지 뒤가 고관절을 펴는 데 힘을 보태요.","들어 올린 다리 쪽으로 골반이 돌아가는 것을 제어해요."],
+  deadbug:["팔과 다리를 뻗을 때 갈비뼈가 들리거나 허리가 뜨지 않게 잡아요.","반대쪽 팔과 다리가 움직일 때 몸통이 한쪽으로 돌아가지 않게 잡아요."],
+  bird:["척추 양옆에서 등을 중립에 가깝게 유지해요.","뻗는 다리의 고관절을 펴요.","뻗은 쪽으로 몸통과 골반이 돌아가는 것을 줄여요.","팔을 들어 길게 뻗은 상태를 유지해요."],
+  calf:["종아리 뒤의 비복근과 가자미근이 발목을 움직여 뒤꿈치를 들어 올려요."]
+};
+muscleRoles.kneepush=muscleRoles.floorpush;
+
+</script>
+<script>
+"use strict";
+
+const key = "rep-quest-v1";
+const schedules = {"2":[1,4], "3":[0,2,4], "4":[0,1,3,5]};
+const defaults = {push:"floorpush", level:"beginner", schedule:"3", time:60, focus:"upper-core"};
+const setupVersion=2;
+const startingTargets={floorpush:[8,11],squat:[12,16],deadbug:[6,8],closepush:[5,8]};
+const quests = {full:"전신 훈련", upper:"상체 훈련", lower:"하체 훈련", rest:"회복일"};
+const sevenDays = ["기준 기록","회복","전신 훈련","회복","전신 훈련","회복","다시 측정"];
+const pools = {
+  full:["squat","push","prone","bridge","deadbug"],
+  upper:["push","prone","reverse","deadbug","bird"],
+  lower:["squat","bridge","split","calf","deadbug"]
+};
+
+const $ = selector => document.querySelector(selector);
+const content = $("#view");
+const dialog = $("#dialog");
+const dialogContent = $("#dialog-content");
+let saved;
+try { saved = JSON.parse(localStorage.getItem(key)); } catch { saved = null; }
+let state = saved?.days && typeof saved.days === "object" ? saved : {profile:null, days:{}};
+let timerInterval;
+let dialogMode = null;
+let toastTimeout;
+
+function remember() {
+  try { localStorage.setItem(key,JSON.stringify(state)); return true; }
+  catch { return false; }
+}
+
+function notify(message) {
+  clearTimeout(toastTimeout);
+  const toast = $("#toast");
+  // Keep announcements inside an open native modal so it receives focus and assistive technology.
+  const inside = dialog.open && $("#dialog-status");
+  if (inside) {
+    inside.textContent = message;
+    return;
+  }
+  toast.textContent = message;
+  toastTimeout = setTimeout(() => toast.textContent = "",3300);
+}
+
+function saveMessage(message) {
+  notify(remember() ? message : message + " 브라우저 저장에 실패해 새로고침하면 이 기록이 사라질 수 있어요.");
+}
+
+function dateKey(date = new Date()) {
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+}
+function fromKey(day) { return new Date(day + "T12:00:00"); }
+function addDays(day, amount) {
+  const date=fromKey(day);
+  date.setDate(date.getDate()+amount);
+  return dateKey(date);
+}
+function challengeDay(day=dateKey()) {
+  if(!state.challenge) return 0;
+  const days=sevenDays.map((_,i)=>addDays(state.challenge.start,i));
+  return days.indexOf(day)+1;
+}
+function startChallenge(profile) {
+  const today=dateKey();
+  const current=state.days[today];
+  const yesterday=state.days[addDays(today,-1)];
+  const delay=current && (current.pain || count(current)) ? 2 : (current?.done || yesterday?.pain || (yesterday && count(yesterday))) ? 1 : 0;
+  const start=addDays(today,delay);
+  if(start===today) delete state.days[today];
+  state.challenge={start,push:profile.push};
+}
+function challengeQuest(profile,date,day) {
+  const index=challengeDay(day);
+  const fixed={...profile,push:state.challenge.push,time:60};
+  const quest=makeQuest(fixed,date,true);
+  const previous=state.days[addDays(day,-1)];
+  quest.challenge=index;
+  quest.recoveryOverride=Boolean(previous?.pain || (previous && count(previous)>0));
+  quest.kind=index%2===0 || quest.recoveryOverride ? "rest":"full";
+  if(quest.kind==="rest") {
+    quest.plan=[];
+    quest.minutes=0;
+    return quest;
+  }
+  quest.minutes=index===7?15:index===1?35:45;
+  const accessory=index===5?"split":"bridge";
+  const exercises=["squat",fixed.push,"prone",accessory,"deadbug"];
+  const ids=index===7?exercises.slice(0,2):index===1?exercises:[...exercises,"closepush"];
+  const focusAreas={"upper-core":["push","core"]};
+  const priority=focusAreas[profile.focus] ?? [];
+  const volume=2;
+  quest.plan=ids.map((id,position)=>{
+    const m=moves[id];
+    const [min,max]=m.goal;
+    const benchmark=position<2 && (index===1 || index===7);
+    const previousItem=quest.plan.find(item=>item.id===id);
+    const read=previousItem ?? {min,max,reason:"반복 수를 채우기 위해 자세를 무리해서 바꾸지 않아요.",type:"new"};
+    const [startMin,startMax]=startingTargets[id]??[min,max];
+    const useStartingTarget=benchmark || read.type==="new";
+    const plannedMax=useStartingTarget?startMax:read.max;
+    const plannedMin=useStartingTarget?startMin:Math.min(read.min,plannedMax-1);
+    const sets=index===7?1:index>1 && id!=="closepush" && priority.includes(m.area)?3:volume;
+    return {id,sets,min:plannedMin,max:plannedMax,
+      reason:benchmark?"첫 세트는 기준 기록이에요. 같은 자세와 속도로 진행하고 2회 더 할 여유에서 멈춰요.":read.reason,
+      type:benchmark?"benchmark":read.type??"new"};
+  });
+  return quest;
+}
+function dayIndex(date) { return (date.getDay()+6)%7; }
+function orderedDays() { return Object.entries(state.days).sort(([a],[b]) => b.localeCompare(a)); }
+function logFor(quest,id) { return quest.logs[id] ?? []; }
+function count(quest) { return Object.values(quest.logs).flat().length; }
+function total(quest) { return quest.plan.reduce((sum,item) => sum+item.sets,0); }
+function xpFor(quest) { return quest.done && !quest.pain ? (quest.kind==="rest" ? 10 : count(quest) >= total(quest) ? 40 : 25) : 0; }
+function fmtDate(date) { return new Intl.DateTimeFormat("ko-KR",{month:"long",day:"numeric",weekday:"short"}).format(date); }
+function targets(item) { return item.min + "–" + item.max + "회" + (moves[item.id].perSide ? "씩" : "") + " × " + item.sets + "세트"; }
+function rank() {
+  const xp = Object.values(state.days).reduce((sum,quest) => sum+xpFor(quest),0);
+  $("#rank").textContent = "LV. " + (Math.floor(xp/100)+1);
+  $("#xp").textContent = xp + " XP";
+  $("#level-progress").value = xp%100;
+}
+
+function readiness(id, date, sets) {
+  const recent = orderedDays().filter(([day,quest]) => day<date && quest.done && !quest.pain)
+    .flatMap(([,quest]) => {
+      const previous = quest.plan.find(item => item.id===id);
+      const logs = logFor(quest,id);
+      if (!previous || logs.length<2) return [];
+      return [{previous,logs}];
+    }).slice(0,3);
+  if (!recent.length) return {type:"new", text:"처음에는 자세를 유지하면서 2~3회 더 할 수 있는 강도로 시작해요."};
+  const latest = recent[0];
+  const comparable = recent;
+  const evidence = comparable.reduce((model,sample,i) => {
+    const logs = sample.logs;
+    const factor = 1/(i+1);
+    const ready = logs.filter(log => log.reps>=sample.previous.max && log.reserve>=2).length / logs.length;
+    const hard = logs.filter(log => log.reps<sample.previous.min || log.reserve===0).length / logs.length;
+    return {ready:model.ready+factor*ready, hard:model.hard+factor*hard, sum:model.sum+factor};
+  },{ready:0,hard:0,sum:0});
+  const latestLogs = latest.logs;
+  if (latestLogs.some(log => log.reserve===0) || (evidence.sum && evidence.hard/evidence.sum>=0.5)) {
+    return {type:"ease",text:"최근 목표 횟수가 버거웠어요. 횟수 범위의 낮은 쪽에서 시작하고 필요하면 동작 범위를 줄여요."};
+  }
+  const readyTwice = comparable.length>=2 && comparable.slice(0,2).every(sample => {
+    const logs = sample.logs;
+    return logs.length===sample.previous.sets && logs.every(log => log.reps>=sample.previous.max && log.reserve>=2);
+  });
+  if(sets && readyTwice && evidence.ready/evidence.sum>=0.8) {
+    return {type:"reps",text:"두 번 연속 목표 상단을 여유 있게 달성해 반복 목표 상단을 1회 높였어요. 자세가 흐트러지면 기존 횟수로 진행해요."};
+  }
+  return {type:"keep",text:"최근 기록을 반영했어요. 같은 강도로 범위 안에서 진행하고 2회 정도 여유를 남겨요."};
+}
+
+function makeQuest(profile, date, firstTraining = false) {
+  const day = dateKey(date);
+  const index = dayIndex(date);
+  const days = schedules[profile.schedule];
+  const slot = days.indexOf(index);
+  let kind = firstTraining ? "full" : slot<0 ? "rest" : days.length===4 ? (slot%2===0 ? "upper":"lower") : "full";
+  const previous = new Date(date);
+  previous.setDate(previous.getDate()-1);
+  const yesterday = state.days[dateKey(previous)];
+  if (yesterday?.pain || (yesterday && count(yesterday)>0 &&
+    (kind===yesterday.kind || kind==="full" || yesterday.kind==="full"))) kind="rest";
+  const quest = {kind,plan:[],logs:{},done:false,pain:false,time:profile.time,profile:{...profile}};
+  if(kind==="rest") return quest;
+  const ids = pools[kind].map(id => {
+    if(id==="push") return profile.push ?? "pushup";
+    if(id==="bridge" && profile.level==="regular" && kind==="lower") return "singlebridge";
+    return id;
+  });
+  const preferred = profile.focus==="upper" ? ["push","pull","arm"] : profile.focus==="lower" ? ["leg","hip"] : [];
+  const max = profile.time===20 ? (kind==="full" ? 3 : 2) : profile.time===35 ? 4 : 5;
+  // Keep push, pull and knee-dominant work in shorter full-body sessions.
+  const selected = kind==="full" && max===3 ? ids.slice(0,3) : ids.slice(0,max);
+  if (kind==="full" && max===3 && profile.focus==="lower" && slot%2===1) selected[0]=ids[3];
+  const lowerVolume = profile.level==="beginner" || profile.time===20;
+  quest.plan = selected.map(id => {
+    const sets = lowerVolume ? 2 : preferred.includes(moves[id].area) || profile.time===50 ? 3 : 2;
+    const read = readiness(id,day,sets);
+    const [low,high] = moves[id].goal;
+    const increase = read.type==="reps" ? 1 : 0;
+    const baseline=startingTargets[id];
+    const prevMax = orderedDays().find(([previousDay,q]) => previousDay<day && q.done && !q.pain && logFor(q,id).length>=2)?.[1].plan.find(item => item.id===id)?.max ?? high;
+    const maxRep = read.type==="ease" ? Math.max(3,prevMax-2) : read.type==="new" ? (baseline?.[1]??high) : Math.min(18,prevMax+increase);
+    const atCap = read.type==="reps" && prevMax>=18;
+    return {id,sets,min:Math.min(baseline?.[0]??low,maxRep-1),max:maxRep,
+      reason:atCap?"반복 목표 상단을 18회로 유지했어요. 동작을 천천히 하고 자세를 유지하며 진행해요.":read.text,type:read.type};
+  });
+  return quest;
+}
+
+function configurePlan() {
+  if(state.setupVersion===setupVersion && state.profile && state.challenge) return;
+  state.profile={...defaults};
+  state.setupVersion=setupVersion;
+  startChallenge(state.profile);
+  remember();
+}
+
+function todayQuest() {
+  const now = new Date();
+  const day = dateKey(now);
+  if (!state.days[day]) {
+    const scheduled = challengeDay(day);
+    const waiting = state.challenge && day < state.challenge.start;
+    const quest = scheduled ? challengeQuest(state.profile,now,day) : makeQuest(state.profile,now);
+    if(waiting) {
+      quest.kind="rest";
+      quest.plan=[];
+    }
+    state.days[day] = quest;
+    remember();
+  }
+  return state.days[day];
+}
+
+function challengePanel(todayKey) {
+  if(!state.challenge) return `<section class="panel challenge"><h3>7일 맨몸 챌린지</h3><p>첫날 기준을 남기고, 7일째 같은 동작으로 달라진 점을 확인해요.</p><button class="primary secondary" data-action="challenge-start">7일 시작</button></section>`;
+  const done=challengeDay(todayKey);
+  const dates=sevenDays.map((label,i)=>{
+    const day=addDays(state.challenge.start,i);
+    const quest=state.days[day];
+    const status=quest?.pain?"중단":quest?.done?"완료":day<todayKey?"미완료":day===todayKey?"오늘":"예정";
+    return `<li ${day===todayKey?'aria-current="step"':""}><span class="stage-day">${i+1}일차</span><span>${quest?.recoveryOverride?"회복":label}</span><small>${status}</small></li>`;
+  }).join("");
+  const last=addDays(state.challenge.start,6);
+  const showResults=Boolean(state.days[last]?.done || (done===0 && todayKey>last));
+  return `<section class="panel challenge"><h3>7일 맨몸 챌린지</h3>${todayKey<state.challenge.start?`<p class="muted">${fmtDate(fromKey(state.challenge.start))}부터 1일차</p>`:""}
+    <ol class="stage-list">${dates}</ol>${showResults?challengeResults():""}</section>`;
+}
+
+function challengeResults() {
+  const start=state.days[state.challenge.start];
+  const end=state.days[addDays(state.challenge.start,6)];
+  const comparison=["squat",state.challenge.push].map(id=>{
+    const before=start && logFor(start,id)[0];
+    const after=end && logFor(end,id)[0];
+    if(!before || !after || start.pain || end.pain) return `<li><b>${moves[id].name}</b> · 비교할 기록 부족</li>`;
+    const reserve = log => log.reserve===4?"4회 이상":log.reserve+"회";
+    return `<li><b>${moves[id].name}</b><br>1일차 ${before.reps}회 · 여유 ${reserve(before)}<br>7일차 ${after.reps}회 · 여유 ${reserve(after)}</li>`;
+  }).join("");
+  return `<div class="compare"><h3>첫날과 마지막 날</h3><ul>${comparison}</ul><p>횟수와 여유는 운동 수행 기록이에요. 이 기록만으로 근육 크기 변화는 판단하기 어려워요.</p></div>`;
+}
+
+function today() {
+  const today=new Date();
+  const quest=todayQuest();
+  const completed=count(quest);
+  const maximum=total(quest);
+  const isRest=quest.kind==="rest";
+  const waiting=dateKey(today)<state.challenge.start;
+  const status=quest.pain?"중단":quest.done?"완료":"";
+  const title=quest.challenge?`7일 훈련 · ${quest.challenge}일차`:"오늘의 퀘스트";
+  const rows=isRest?`<div class="quest-rest"><h2>회복</h2><p>${quest.pain?"통증으로 운동을 멈췄어요.":"오늘은 근력 운동을 쉬어요."}</p></div>`:
+    `<ul class="quest-list">${quest.plan.map(item=>moveRow(item,quest)).join("")}</ul>`;
+  const completion=quest.done?"" : isRest?'<button class="primary" data-action="finish">회복 완료</button>':
+    !completed?"":completed===maximum?'<button class="primary" data-action="finish">퀘스트 완료</button>':
+    '<button class="ghost" data-action="confirm">오늘 여기까지</button>';
+  content.innerHTML=`<section aria-labelledby="quest-heading"><header class="quest-header"><h1 id="quest-heading">${title}</h1>
+    <div class="quest-meta"><time datetime="${dateKey(today)}">${fmtDate(today)}</time>${isRest?"":`<span>약 ${quest.minutes??quest.time}분</span><b>${completed}/${maximum}세트</b>`}${status?`<span>${status}</span>`:""}${waiting?`<span>새 훈련 ${fmtDate(fromKey(state.challenge.start))} 시작</span>`:""}</div></header>
+    <div class="quest-board">${rows}</div>
+    <div class="board-bottom">${!quest.done && !isRest?'<p class="label">준비운동 5분부터 시작해요. 휴식을 포함해 최대 60분.</p>':""}${completion}</div></section>`;
+}
+
+function moveRow(item,quest) {
+  const m=moves[item.id];
+  const amount=logFor(quest,item.id).length;
+  const complete=amount>=item.sets;
+  return `<li><button class="quest-item ${complete?"is-done":""}" type="button" data-action="exercise" data-id="${item.id}" data-active="yes">
+    <span class="quest-box" aria-hidden="true">${complete?"✓":""}</span>
+    <span><strong class="quest-name">${m.name}</strong><span class="quest-target">${targets(item)}</span></span>
+    <span class="quest-count">${complete?"완료":`${amount}/${item.sets}세트`}</span>
+  </button></li>`;
+}
+
+function logView() {
+  const logged = orderedDays().filter(([,q])=>q.done || count(q));
+  const recorded = logged.reduce((sum,[,q])=>sum+count(q),0);
+  const completed = logged.filter(([,q])=>q.done && q.kind!=="rest" && !q.pain).length;
+  const xp = logged.reduce((sum,[,q])=>sum+xpFor(q),0);
+  content.innerHTML='<header class="subhead"><h1>운동 기록</h1></header>'+
+    `<div class="stats"><div class="panel"><span class="label">훈련 완료</span><strong>${completed}일</strong></div>
+    <div class="panel"><span class="label">누적 세트</span><strong>${recorded}</strong></div><div class="panel"><span class="label">누적 XP</span><strong>${xp}</strong></div></div>`+
+    (logged.length?logged.map(([day,q])=>`<details class="log"><summary>${day} · ${quests[q.kind]} · ${q.pain?"중단":q.done?"완료":"미완료"}</summary>
+    ${q.kind==="rest"?'<p class="muted">회복 퀘스트 완료 · +10 XP</p>':`<ul>${q.plan.filter(item=>logFor(q,item.id).length).map(item=>`<li><b>${moves[item.id].name}</b><br><span class="muted">${logFor(q,item.id).map(log=>`${log.reps}회${moves[item.id].perSide?"씩":""} · ${log.reserve===4?"4+회":log.reserve+"회"} 여유`).join(" / ")}</span></li>`).join("") || "<li>기록한 세트가 없어요.</li>"}</ul>`}</details>`).join(""):'<div class="empty">아직 운동 기록이 없어요.</div>')+challengePanel(dateKey())+'<a class="reference" href="#sources" data-action="sources">운동 기준과 참고 자료</a>';
+}
+
+function viewName() {
+  const name = location.hash.slice(1);
+  return ["today","log"].includes(name) ? name : "today";
+}
+let renderedDay;
+function render() {
+  const view = viewName();
+  for(const link of document.querySelectorAll("nav a")) {
+    if(link.dataset.view===view) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  }
+  ({today,log:logView})[view]();
+  rank();
+  renderedDay = dateKey();
+}
+
+function go(view) {
+  if(dialog.open) dialog.close();
+  if(viewName()===view) render();
+  else location.hash=view;
+}
+
+function stopEffects() {
+  clearInterval(timerInterval);
+}
+
+function showDialog(title, context, body, mode) {
+  stopEffects();
+  const wasOpen = dialog.open;
+  dialogMode = mode;
+  dialogContent.innerHTML=`<div class="dialog-top"><div><div class="eyebrow">${context}</div><h2 id="dialog-title" tabindex="-1">${title}</h2></div><button class="ghost" data-action="close" aria-label="닫기">닫기</button></div>
+    ${body}<div id="dialog-status" class="label" role="status"></div>`;
+  if(!wasOpen) dialog.showModal();
+  $("#dialog-title").focus();
+  dialog.scrollTop = 0;
+}
+
+function exercise(id, active) {
+  const m = moves[id];
+  if(!m) return;
+  const quest = active ? todayQuest() : null;
+  const item = quest?.plan.find(entry=>entry.id===id);
+  const logs = item ? logFor(quest,id) : [];
+  const canLog = item && !quest.done && logs.length<item.sets;
+  const [primary,assist]=activation[m.pose];
+  const muscleNotes=[...primary,...assist].map((group,i)=>
+    `<div class="muscle-entry ${i>=primary.length?"assist":""}"><span>${i+1}</span><div><b>${muscles[group]}</b><p>${muscleRoles[m.pose][i]}</p></div></div>`).join("");
+  const logging = canLog ? `<form id="set-form" class="set-form" data-id="${id}" data-day="${dateKey()}">
+  <h3>${logs.length+1}세트 기록 <span class="label">/ ${item.sets}세트</span></h3>
+  <p class="status-text muted" style="margin:8px 0">${item.reason}</p>
+  <div class="fields"><label class="field">실제로 한 횟수${m.perSide?" (한쪽 기준)":""}
+    <input name="reps" type="number" min="1" max="100" inputmode="numeric" required placeholder="횟수" value="${logs.at(-1)?.reps??""}"></label>
+  <label class="field">더 할 수 있었던 횟수<select name="reserve" required><option value="">선택</option><option value="0">0회 · 한계였어요</option><option value="1">1회 정도</option><option value="2">2회 정도</option><option value="3">3회 정도</option><option value="4">4회 이상</option></select></label></div>
+  ${m.perSide?'<p class="status-text muted">양쪽을 마친 뒤 더 적게 한 쪽의 횟수를 기록해요.</p>':""}
+  <div class="actions"><button class="primary" type="submit">세트 저장</button><button class="ghost" type="button" data-action="pain">통증으로 중단</button></div></form>`:"";
+  showDialog(m.name,areas[m.area],`${item?`<p class="label">목표 ${targets(item)} · 세트 사이 ${m.rest}초 휴식</p>`:""}
+  <div class="demo">
+  <div class="demo-tabs" role="group" aria-label="자세와 근육"><button class="ghost" data-action="anatomy-view" data-figure="motion" aria-pressed="true">자세</button>
+  <button class="ghost" data-action="anatomy-view" data-figure="front" aria-pressed="false">근육 앞면</button>
+  <button class="ghost" data-action="anatomy-view" data-figure="rear" aria-pressed="false">근육 뒷면</button></div>
+  <div id="plates" class="plates">
+    <figure><canvas id="start-pose" width="324" height="240" role="img" aria-label="${m.name} 시작 자세"></canvas><figcaption>시작</figcaption></figure>
+    <figure><canvas id="end-pose" width="324" height="240" role="img" aria-label="${m.name} 움직인 자세"></canvas><figcaption>동작</figcaption></figure>
+  </div>
+  <canvas id="pose" width="530" height="350" role="img" hidden></canvas></div>
+  <section class="notes"><h3>자세</h3><ol class="steps">${m.steps.map(step=>`<li>${step}</li>`).join("")}</ol></section>
+  <section class="notes"><h3>사용 근육</h3><p class="muscle-key"><span>주로 사용</span>${assist.length?"<span>함께 사용</span>":""}</p><div class="muscles">${muscleNotes}</div></section>
+  <p class="guide-tip hint">${m.tip}</p>
+  ${canLog && !logs.length?'<p class="status-text muted" style="margin-top:9px">운동 전 5분 정도 가볍게 움직이고, 통증이 생기면 동작을 멈춰요.</p>':""}${logging}`,{kind:"exercise",id,active:canLog});
+  drawAction($("#start-pose"),m.pose,0);
+  drawAction($("#end-pose"),m.pose,1);
+}
+
+function anatomyView(mode) {
+  const canvas=$("#pose");
+  if(!canvas || !dialogMode?.id) return;
+  const m=moves[dialogMode.id];
+  for(const control of document.querySelectorAll("[data-figure]")) control.setAttribute("aria-pressed",String(control.dataset.figure===mode));
+  const isMotion=mode==="motion";
+  $("#plates").hidden=!isMotion;
+  canvas.hidden=isMotion;
+  if(isMotion) return;
+  canvas.setAttribute("aria-label",m.name+" "+(mode==="rear"?"활성 근육 뒷면":"활성 근육 앞면"));
+  drawAtlas(canvas,m.pose,mode==="rear");
+}
+
+function restTimer(quest,item,day,message) {
+  const next = quest.plan.find(entry=>logFor(quest,entry.id).length<entry.sets);
+  const repeat = logFor(quest,item.id).length<item.sets ? item : next;
+  if(!repeat) {
+    showDialog("모든 세트 기록 완료","훈련",'<p>오늘 예정된 세트를 모두 마쳤어요. 3분 정도 가볍게 움직이고 호흡을 정리하세요.</p><div class="actions"><button class="primary" data-action="finish">퀘스트 완료 · +40 XP</button></div>',{kind:"ready",day});
+    notify(message);
+    return;
+  }
+  showDialog("세트 사이 휴식","휴식",`<div class="timer"><output id="seconds" aria-label="남은 휴식 시간"></output><p>다음 동작 · ${moves[repeat.id].name}</p>
+    <div class="actions"><button class="primary" id="next-set" data-action="exercise" data-id="${repeat.id}" data-active="yes">휴식 건너뛰기</button></div></div>`,{kind:"rest",day});
+  const expires = Date.now()+moves[item.id].rest*1000;
+  const update = () => {
+    const seconds = Math.max(0,Math.ceil((expires-Date.now())/1000));
+    $("#seconds").textContent = Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+    if(!seconds){
+      clearInterval(timerInterval);
+      $("#next-set").textContent="다음 세트 열기";
+      notify("휴식 시간이 끝났어요.");
+    }
+  };
+  update();
+  timerInterval=setInterval(update,200);
+  notify(message);
+}
+
+function confirmPartial() {
+  showDialog("오늘 운동 마치기","훈련",'<p>기록한 세트를 저장하고 오늘 퀘스트를 마쳐요.</p><div class="actions"><button class="primary" data-action="finish">기록하고 끝내기</button><button class="ghost" data-action="close">계속 운동하기</button></div>',{kind:"partial",day:dateKey()});
+}
+
+function finish() {
+  const quest = todayQuest();
+  if (!quest || quest.done || (quest.kind!=="rest" && !count(quest))) return;
+  if (dialogMode?.day && dialogMode.day!==dateKey()) {go("today");notify("날짜가 바뀌었어요. 새 퀘스트를 열어주세요.");return;}
+  quest.done=true;
+  go("today");
+  saveMessage(`퀘스트 완료 · +${xpFor(quest)} XP`);
+}
+
+function pain() {
+  const id = dialogMode?.id;
+  showDialog("오늘 운동을 중단할까요?","운동 중단",'<p>통증이 생긴 동작은 중단하세요. 이미 기록한 세트는 그대로 남겨요.</p><div class="actions"><button class="primary" data-action="stop">오늘 훈련 중단</button></div>',{kind:"pain",id,day:dateKey()});
+}
+
+function stop() {
+  const quest = todayQuest();
+  if(!quest || dialogMode?.day!==dateKey() || quest.done) return;
+  quest.pain=true;
+  quest.done=true;
+  go("today");
+  saveMessage("지금까지 기록을 저장하고 오늘 훈련을 중단했어요.");
+}
+
+function sources() {
+  showDialog("운동 기준 및 참고 자료","REP QUEST",`<p>프로필로 시작 루틴을 정하고 최근 최대 3번의 완료 기록에서 횟수와 남은 여유를 비교해 동작별 목표를 조절해요. 7일 챌린지의 첫날과 마지막 날은 같은 동작으로 수행을 비교해요. 단기간의 외형 변화는 근성장만을 의미하지 않아요.</p>
+    <ul class="steps"><li><a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener noreferrer">ACSM 근력 운동 지침</a></li><li><a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/weight-training/art-20045842" target="_blank" rel="noopener noreferrer">Mayo Clinic 운동 자세와 안전</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/26280652/" target="_blank" rel="noopener noreferrer">초기 근력 운동과 일시적 부종 연구</a></li></ul>`,{kind:"sources"});
+}
+
+document.addEventListener("click",event=>{
+  const control = event.target.closest("[data-action]");
+  if(!control) return;
+  event.preventDefault();
+  const action = control.dataset.action;
+  if(action==="exercise") exercise(control.dataset.id,control.dataset.active==="yes");
+  else if(action==="challenge-start") {
+    if(!state.profile || state.challenge) return;
+    startChallenge(state.profile);
+    render();
+    saveMessage("7일 훈련 계획을 저장했어요.");
+  }
+  else if(action==="anatomy-view") anatomyView(control.dataset.figure);
+  else if(action==="confirm") confirmPartial();
+  else if(action==="finish") finish();
+  else if(action==="close") dialog.close();
+  else if(action==="pain") pain();
+  else if(action==="stop") stop();
+  else if(action==="sources") sources();
+
+});
+
+document.addEventListener("submit",event=>{
+  const form=event.target;
+  if(form.id!=="set-form") return;
+  event.preventDefault();
+  const data=Object.fromEntries(new FormData(form));
+  if (form.dataset.day!==dateKey()) {
+    go("today");
+    notify("날짜가 바뀌었어요. 새 퀘스트를 열어주세요.");
+    return;
+  }
+  const quest=todayQuest();
+  const item=quest?.plan.find(entry=>entry.id===form.dataset.id);
+  if (!item || quest.done || logFor(quest,item.id).length>=item.sets) return;
+  const log = {reps:Number(data.reps),reserve:Number(data.reserve)};
+  if (!Number.isInteger(log.reps) || log.reps<1 || log.reps>100 || data.reserve==="" || ![0,1,2,3,4].includes(log.reserve)) return;
+  (quest.logs[item.id]??=[]).push(log);
+  const persisted=remember();
+  render();
+  restTimer(quest,item,form.dataset.day,persisted ? "세트를 저장했어요." : "브라우저 저장에 실패했어요. 이 탭을 닫으면 세트 기록이 사라질 수 있어요.");
+});
+
+window.addEventListener("hashchange",()=>{
+  if(dialog.open) dialog.close();
+  render();
+  window.scrollTo(0,0);
+  $("#main").focus({preventScroll:true});
+});
+dialog.addEventListener("close",()=>{
+  if(dialog.open) return;
+  stopEffects();
+  dialogMode=null;
+});
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden && !dialog.open && dateKey()!==renderedDay && viewName()==="today") render();
+});
+setInterval(()=>{
+  if(!dialog.open && viewName()==="today" && renderedDay!==dateKey()) render();
+},30000);
+configurePlan();
+render();
+
+</script>
+</body>
+</html>
