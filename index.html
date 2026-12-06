@@ -21,6 +21,7 @@ dialog{width:min(700px,calc(100% - 22px));max-height:calc(100dvh - 24px);padding
 .set-form{border-top:1px solid var(--edge);margin-top:16px;padding-top:12px}.set-form>p{margin:7px 0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:5px;font-size:.89rem;font-weight:720}.field input,.field select{width:100%;min-height:43px;padding:7px 9px;border:1px solid #58708c;border-radius:3px;background:#111b29;color:var(--text)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.timer{text-align:center;padding:12px 0;display:grid;gap:10px}.timer output{font-size:2.8rem;line-height:1;font-weight:900;color:var(--accent)}.timer .actions{justify-content:center}
 #toast{position:fixed;bottom:15px;right:15px;z-index:3;background:var(--accent);color:var(--dark);padding:9px 13px;max-width:calc(100% - 30px);border-radius:4px;font-weight:750}#toast:empty{display:none}#dialog-status:not(:empty){margin-top:8px}
 @media(max-width:480px){.masthead-inner{gap:15px;padding-inline:12px}.rank{min-width:84px}nav{gap:9px}main{padding-inline:12px}.quest-item{grid-template-columns:20px minmax(0,1fr) auto;gap:9px;padding:13px 10px}.quest-count{font-size:.78rem}.stats .panel{padding:8px}.fields{gap:7px}}
+.motion-example{margin:0;text-align:center;background:#f1eddf}.motion-example canvas{display:block;width:100%;height:auto;max-height:290px;object-fit:contain}.motion-example figcaption{font-weight:780;font-size:.91rem;padding:6px 6px 0}.motion-example .demo-controls{border-top:1px solid #d7cebc;margin-top:8px}
 
 </style>
 </head>
@@ -47,6 +48,8 @@ const moves = {
   closepush: move("좁은 손 푸시업","arm","home",[5,8],90,"closepush",["손을 어깨너비 정도 또는 그보다 조금 안쪽에 두고, 머리부터 발뒤꿈치까지 곧게 만들어요.","팔꿈치가 옆구리 뒤쪽을 향하도록 굽히고, 편한 깊이까지만 내려가요.","손바닥 전체로 밀어 올라오고, 허리가 처지는 순간 세트를 끝내요."],"손이 서로 닿을 만큼 모을 필요는 없어요. 버겁거나 손목이 불편하면 손 간격을 넓히고 무리하지 않아요."),
   pausepush: move("정지 푸시업","push","home",[5,8],120,"floorpush",["바닥 푸시업 자세로 머리부터 발뒤꿈치까지 길게 유지해요.","2초에 걸쳐 내려가고 가슴이 바닥에 닿기 전에 1초간 멈춰요.","허리를 꺾지 않고 바닥을 밀어요."],"깊이보다 정지 중에도 몸통이 곧게 유지되는 게 중요해요."),
   revcrunch: move("리버스 크런치","core","home",[8,12],75,"revcrunch",["등을 대고 누워 무릎과 엉덩이를 약 90도로 굽혀요. 손은 바닥에 가볍게 둬요.","숨을 내쉬며 골반을 갈비뼈 쪽으로 말아 꼬리뼈만 조금 들어요.","골반을 천천히 내려 시작 자세로 돌아와요."],"무릎을 반동으로 차거나 목을 들어 올리지 않아요."),
+  crunch: move("크런치","core","home",[8,12],75,"crunch",["천장을 보고 누워 무릎을 굽힌 뒤 발바닥을 바닥에 붙여요. 팔은 가슴 앞에서 교차해요.","숨을 내쉬면서 갈비뼈를 골반 쪽으로 당겨 어깨뼈만 바닥에서 조금 들어요.","엉덩이와 발은 그대로 두고, 어깨를 천천히 내려요."],"턱을 가슴에 붙이지 말고, 윗몸 전체를 일으키지 않아요."),
+  latpull: move("엎드려 광배 당기기","pull","home",[8,12],75,"latpull",["배를 대고 엎드려 이마는 수건에 가볍게 대고 팔을 머리 위로 뻗어요.","손을 바닥에서 살짝 띄우고, 양쪽 팔꿈치를 옆구리 쪽으로 끌어당겨요.","팔꿈치가 옆구리 가까이 오면 2초 멈춘 뒤, 천천히 머리 위로 다시 뻗어요."],"가슴을 들어 올리지 않고 팔을 움직여요. 어깨가 귀에 붙거나 허리가 꺾이면 범위를 줄여요."),
   deadbug: move("데드버그","core","home",[6,10],60,"deadbug",["누워서 손을 천장으로 뻗고 무릎을 들어요.","숨을 내쉬며 한쪽 팔과 반대쪽 다리를 천천히 뻗어요.","허리의 위치를 유지할 수 있는 범위에서 움직인 뒤 반대쪽으로 바꿔요."],"허리가 뜨기 시작하면 팔이나 다리를 덜 내려요.",true),
   kneepush: move("무릎 푸시업","push","home",[6,12],90,"kneepush",["어깨보다 조금 넓게 손을 짚고 무릎을 바닥에 대요.","머리부터 무릎까지 곧게 유지하며 가슴을 바닥 가까이 내려요.","손으로 바닥을 밀며 올라와요."],"엉덩이가 뒤로 빠지거나 허리가 처지지 않게 해요."),
   reverse: move("엎드려 리버스 스노우엔젤","pull","home",[8,12],60,"reverse",["엎드려 팔을 양옆에 두고 이마를 가볍게 받쳐요.","팔을 바닥에서 살짝 들어 머리 위쪽으로 천천히 원을 그려요.","팔이 편하게 닿는 범위까지만 움직이고 다시 옆구리로 돌아와요."],"팔을 높이 들려고 허리를 꺾지 않아요."),
@@ -63,6 +66,7 @@ const poses = {
   bridge: [[56,133,76,139,114,140,148,115,171,151,90,147,118,151],[56,133,76,139,112,116,148,96,171,151,90,147,118,151]],
   split: [[120,27,120,47,120,91,145,117,161,151,120,71,120,97],[125,50,125,70,122,115,155,120,160,151,124,91,124,115]],
   floorpush: [[169,73,153,86,111,106,78,124,47,149,157,119,159,151],[169,111,153,122,111,130,78,138,47,149,136,137,159,151]],
+  crunch: [[53,136,72,141,118,145,143,115,165,151,90,134,100,136],[62,114,78,122,118,145,143,115,165,151,95,123,104,127]],
   revcrunch: [[55,134,76,141,119,143,125,108,160,108,104,147,129,150],[55,134,76,141,110,130,107,100,138,98,104,147,129,150]],
   deadbug: [[55,134,76,139,119,141,122,101,158,103,78,110,81,80],[55,134,76,139,119,141,148,125,180,125,56,114,36,94]],
   kneepush: [[168,75,151,90,111,109,87,151,50,149,156,120,157,151],[168,113,151,123,112,133,87,151,50,149,135,136,157,151]],
@@ -95,6 +99,8 @@ const activation = {
   singlebridge:[["glute"],["ham","oblique"]],
   deadbug:[["abs","oblique"],[]],
   revcrunch:[["abs"],["oblique"]],
+  crunch:[["abs"],["oblique"]],
+  latpull:[["lat"],["back","rearDelt"]],
   bird:[["erector","glute"],["oblique","shoulder"]],
   calf:[["calf"],[]]
 };
@@ -269,40 +275,103 @@ function drawAtlas(canvas,key,rear) {
   markAtlas(ctx,active,rear,canvas.width/2,scale);
 }
 
-function drawAction(canvas,key,amount) {
+function movementArrow(ctx,from,to) {
+  const [x,y]=to;
+  const angle=Math.atan2(y-from[1],x-from[0]);
+  ctx.save();
+  ctx.strokeStyle="#8b432f";
+  ctx.fillStyle="#8b432f";
+  ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.moveTo(...from);ctx.lineTo(...to);ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.lineTo(x-7*Math.cos(angle-.48),y-7*Math.sin(angle-.48));
+  ctx.lineTo(x-7*Math.cos(angle+.48),y-7*Math.sin(angle+.48));
+  ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+
+function limb(ctx,points,width,color) {
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  points.slice(1).forEach(point=>ctx.lineTo(...point));
+  ctx.stroke();
+}
+
+function head(ctx,x,y,profile=false) {
+  ctx.fillStyle="#b08067";
+  ctx.beginPath();
+  ctx.ellipse(x,y,8,10,profile?.19:0,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle="#383833";
+  ctx.beginPath();
+  ctx.ellipse(x-1,y-4,7.6,6,profile?.19:0,Math.PI,Math.PI*2);
+  ctx.fill();
+}
+
+function drawPronePull(canvas,amount) {
   const ctx=canvas.getContext("2d");
-  const active=activation[key];
-  const mix=(a,b)=>a+(b-a)*amount;
-  const [hx,hy,sx,sy,px,py,kx,ky,fx,fy,ex,ey,wx,wy] = poses[key][0].map((a,i)=>mix(a,poses[key][1][i]));
-  const shoulder=[sx,sy], hip=[px,py], knee=[kx,ky], foot=[fx,fy], elbow=[ex,ey], wrist=[wx,wy];
-  const rear=["prone","reverse","bridge","singlebridge","bird","split","squat","calf"].includes(key);
-  const line=(a,b)=>{ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();};
+  const scale=Math.min(canvas.width/162,canvas.height/225);
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.save();
-  const scale=Math.min(canvas.width/244,canvas.height/177);
-  ctx.translate((canvas.width-240*scale)/2,(canvas.height-167*scale)/2);
+  ctx.translate(canvas.width/2,canvas.height/2-114*scale);
   ctx.scale(scale,scale);
-  ctx.strokeStyle=floorInk;
-  ctx.lineWidth=0.7;
-  line([22,156],[215,156]);
-  for(let x=26;x<216;x+=7) line([x,156],[x-3,160]);
-  if(["wall","calf"].includes(key)) line([173,20],[173,156]);
-  const farKnee=key==="split"?[105,mix(121,141)]:key==="bird"?[109,151]:key==="singlebridge"?[140,mix(104,86)]:[kx-7,ky+2];
-  const farFoot=key==="split"?[86,150]:key==="bird"?[78,151]:key==="singlebridge"?[168,mix(94,76)]:[fx-7,fy+1];
-  ctx.globalAlpha=.47;
-  lowerLeg(ctx,farKnee,farFoot,rear,active,.63);
-  upperLeg(ctx,[px-3,py],farKnee,rear,active,.63);
-  arm(ctx,[sx-3,sy+2],key==="bird"?[148,121]:[ex-5,ey+4],key==="bird"?[148,151]:[wx-4,wy+3],rear,active,.65);
-  ctx.globalAlpha=1;
-  lowerLeg(ctx,knee,foot,rear,active,.72);
-  upperLeg(ctx,hip,knee,rear,active,.72);
-  cap(ctx,[fx+3,fy],7,3.2,null,active);
-  torso(ctx,shoulder,hip,rear,active,.58);
-  ctx.strokeStyle=anatomyInk;
-  ctx.lineWidth=5;
-  line(shoulder,[hx,hy+3]);
-  cap(ctx,[hx,hy],7.4,9.2,null,active);
-  arm(ctx,[sx+1,sy+1],elbow,wrist,rear,active,.74);
+  ctx.fillStyle="#e4dccc";
+  ctx.fillRect(-72,13,144,207);
+  for(const side of [-1,1]){
+    const shoulder=[21*side,75];
+    const elbow=[(29+8*amount)*side,43+61*amount];
+    const hand=[(20+24*amount)*side,18+56*amount];
+    limb(ctx,[[10*side,128],[12*side,171],[15*side,205]],13,"#414943");
+    limb(ctx,[[15*side,204],[16*side,213]],7,"#313831");
+    limb(ctx,[elbow,hand],8,"#b08067");
+    limb(ctx,[shoulder,elbow],10,"#96634b");
+    if(amount>=.5) movementArrow(ctx,[57*side,68],[51*side,105]);
+  }
+  ctx.fillStyle="#5f6e59";
+  ctx.beginPath();
+  ctx.moveTo(-21,69);ctx.quadraticCurveTo(0,65,21,69);ctx.quadraticCurveTo(28,72,21,89);
+  ctx.quadraticCurveTo(12,105,13,132);ctx.quadraticCurveTo(0,134,-13,132);ctx.quadraticCurveTo(-12,105,-21,89);
+  ctx.quadraticCurveTo(-28,72,-21,69);ctx.fill();
+  head(ctx,0,55);
+  ctx.restore();
+}
+
+function drawAction(canvas,key,amount) {
+  if(key==="latpull") {drawPronePull(canvas,amount);return;}
+  const ctx=canvas.getContext("2d");
+  const mix=(a,b)=>a+(b-a)*amount;
+  const [hx,hy,sx,sy,px,py,kx,ky,fx,fy,ex,ey,wx,wy] = poses[key][0].map((a,i)=>mix(a,poses[key][1][i]));
+  const top=Math.min(...poses[key].flatMap(p=>p.filter((_,i)=>i%2===1)))-15;
+  const bottom=164;
+  const scale=Math.min(canvas.width/231,canvas.height/(bottom-top+15));
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();
+  ctx.translate((canvas.width-240*scale)/2,(canvas.height-(top+bottom)*scale)/2);
+  ctx.scale(scale,scale);
+  limb(ctx,[[23,155],[217,155]],1,"#8a7d69");
+  if(["wall","calf"].includes(key)) limb(ctx,[[173,22],[173,155]],1,"#8a7d69");
+  const hip=[px,py],knee=[kx,ky],foot=[fx,fy];
+  const farKnee=key==="split"?[105,mix(121,141)]:key==="bird"?[109,151]:key==="singlebridge"?[140,mix(104,86)]:[kx-5,ky+2];
+  const farFoot=key==="split"?[86,150]:key==="bird"?[78,151]:key==="singlebridge"?[168,mix(94,76)]:[fx-5,fy+1];
+  limb(ctx,[hip,farKnee,farFoot],10,"#7b8176");
+  limb(ctx,[hip,knee],16,"#465148");
+  limb(ctx,[knee,foot],10,"#4c584e");
+  limb(ctx,[foot,[fx+7,fy]],6,"#394137");
+  limb(ctx,[[hx,hy+4],[sx,sy]],6,"#b08067");
+  limb(ctx,[[sx,sy],hip],19,"#65785e");
+  limb(ctx,[[sx,sy],[ex,ey]],9,"#98674f");
+  limb(ctx,[[ex,ey],[wx,wy]],7,"#b08067");
+  head(ctx,hx,hy,true);
+  if(amount>=.45){
+    if(key==="floorpush") movementArrow(ctx,[195,78],[195,112]);
+    if(key==="crunch") movementArrow(ctx,[33,136],[40,113]);
+    if(key==="revcrunch") movementArrow(ctx,[157,130],[138,114]);
+  }
   ctx.restore();
 }
 
@@ -317,6 +386,8 @@ const muscleRoles = {
   bridge:["엉덩이에서 고관절을 펴고 골반을 들어요.","허벅지 뒤에서 고관절을 펴는 힘을 보태요.","골반과 갈비뼈를 잡아 허리가 과하게 꺾이는 것을 줄여요."],
   singlebridge:["바닥을 딛는 쪽 엉덩이로 골반을 들어요.","딛는 다리의 허벅지 뒤가 고관절을 펴는 데 힘을 보태요.","들어 올린 다리 쪽으로 골반이 돌아가는 것을 제어해요."],
   revcrunch:["갈비뼈와 골반 사이를 좁혀 꼬리뼈를 살짝 들어 올려요.","몸통이 한쪽으로 돌아가지 않게 도우면서 골반 말기에 힘을 보태요."],
+  crunch:["갈비뼈를 골반 쪽으로 끌어당겨 어깨뼈를 바닥에서 들어 올려요.","몸통이 틀어지지 않도록 잡으면서 갈비뼈를 내리는 데 관여해요."],
+  latpull:["팔을 머리 위에서 옆구리 쪽으로 가져오는 움직임에 관여해요.","팔꿈치를 당기는 동안 어깨뼈의 위치를 조절해요.","윗팔을 몸통 뒤쪽 방향으로 당기는 데 힘을 보태요."],
   deadbug:["팔과 다리를 뻗을 때 갈비뼈가 들리거나 허리가 뜨지 않게 잡아요.","반대쪽 팔과 다리가 움직일 때 몸통이 한쪽으로 돌아가지 않게 잡아요."],
   bird:["척추 양옆에서 등을 중립에 가깝게 유지해요.","뻗는 다리의 고관절을 펴요.","뻗은 쪽으로 몸통과 골반이 돌아가는 것을 줄여요.","팔을 들어 길게 뻗은 상태를 유지해요."],
   calf:["종아리 뒤의 비복근과 가자미근이 발목을 움직여 뒤꿈치를 들어 올려요."]
@@ -330,21 +401,28 @@ muscleRoles.kneepush=muscleRoles.floorpush;
 const key = "rep-quest-v1";
 const schedules = {"2":[1,4], "3":[0,2,4], "4":[0,1,3,5]};
 const defaults = {push:"floorpush", level:"beginner", schedule:"3", time:60, focus:"upper-core"};
-const setupVersion=3;
-const fixedReps={floorpush:10,revcrunch:10,deadbug:7,squat:14,prone:12,pausepush:6,split:8};
+const setupVersion=5;
+const fixedReps={floorpush:10,revcrunch:10,crunch:12,latpull:12,pausepush:6};
 const benchmarkMoves=["floorpush","revcrunch"];
 const chestCoreDays={
-  1:[["floorpush",3],["revcrunch",2],["deadbug",1],["squat",2],["prone",2]],
-  3:[["floorpush",3],["pausepush",1],["revcrunch",2],["deadbug",2],["squat",2],["prone",2]],
-  5:[["floorpush",2],["pausepush",1],["revcrunch",2],["deadbug",2],["split",2],["prone",2]],
+  1:[["floorpush",3],["latpull",3],["revcrunch",2],["crunch",2]],
+  3:[["floorpush",3],["pausepush",1],["latpull",3],["revcrunch",3],["crunch",3]],
+  5:[["floorpush",3],["pausepush",1],["latpull",3],["revcrunch",3],["crunch",3]],
   7:benchmarkMoves.map(id=>[id,1])
 };
+const poseCaptions={
+  floorpush:["팔을 펴고 몸을 일직선으로","가슴이 바닥 쪽으로"],
+  pausepush:["팔을 펴고 몸을 일직선으로","가슴을 내리고 1초 멈춤"],
+  latpull:["엎드려 팔을 머리 위로","팔꿈치를 옆구리로"],
+  revcrunch:["누워 무릎을 90도로","골반을 말아 꼬리뼈만 들어 올림"],
+  crunch:["발을 붙이고 어깨를 바닥에","발은 그대로, 어깨뼈만 들어 올림"]
+};
 const quests = {full:"전신 훈련", upper:"상체 훈련", lower:"하체 훈련", rest:"회복일"};
-const sevenDays = ["기준 기록","회복","가슴·복근","회복","가슴·복근","회복","다시 측정"];
+const sevenDays = ["기준 기록","회복","가슴·광배·복근","회복","가슴·광배·복근","회복","다시 측정"];
 const pools = {
-  full:["squat","push","prone","bridge","deadbug"],
-  upper:["push","prone","reverse","deadbug","bird"],
-  lower:["squat","bridge","split","calf","deadbug"]
+  full:["push","latpull","revcrunch","crunch","squat"],
+  upper:["push","latpull","pausepush","crunch","revcrunch"],
+  lower:["squat","bridge","split","calf","revcrunch"]
 };
 
 const $ = selector => document.querySelector(selector);
@@ -355,6 +433,7 @@ let saved;
 try { saved = JSON.parse(localStorage.getItem(key)); } catch { saved = null; }
 let state = saved?.days && typeof saved.days === "object" ? saved : {profile:null, days:{}};
 let timerInterval;
+let motionFrame;
 let dialogMode = null;
 let toastTimeout;
 
@@ -425,8 +504,9 @@ function dayIndex(date) { return (date.getDay()+6)%7; }
 function orderedDays() { return Object.entries(state.days).sort(([a],[b]) => b.localeCompare(a)); }
 function logFor(quest,id) { return quest.logs[id] ?? []; }
 function count(quest) { return Object.values(quest.logs).flat().length; }
+function completedSets(quest) { return quest.plan.reduce((sum,item)=>sum+Math.min(item.sets,logFor(quest,item.id).length),0); }
 function total(quest) { return quest.plan.reduce((sum,item) => sum+item.sets,0); }
-function xpFor(quest) { return quest.done && !quest.pain ? (quest.kind==="rest" ? 10 : count(quest) >= total(quest) ? 40 : quest.closedIncomplete ? 0 : 25) : 0; }
+function xpFor(quest) { return quest.done && !quest.pain ? (quest.kind==="rest" ? 10 : completedSets(quest) >= total(quest) ? 40 : quest.closedIncomplete ? 0 : 25) : 0; }
 function fmtDate(date) { return new Intl.DateTimeFormat("ko-KR",{month:"long",day:"numeric",weekday:"short"}).format(date); }
 function targetReps(item) {
   if (item.reps) return item.reps;
@@ -437,7 +517,7 @@ function repLabel(item) { return targetReps(item) + (moves[item.id].perSide ? "�
 function targets(item) { return repLabel(item)+" × "+item.sets+"세트"; }
 function questStatus(quest) {
   if (quest.pain) return "중단";
-  if (!quest.done || (quest.kind!=="rest" && count(quest)<total(quest))) return "미완료";
+  if (!quest.done || (quest.kind!=="rest" && completedSets(quest)<total(quest))) return "미완료";
   return "완료";
 }
 function rank() {
@@ -483,7 +563,24 @@ function configurePlan() {
   if(state.setupVersion===setupVersion && state.profile && state.challenge) return;
   state.profile={...defaults};
   state.setupVersion=setupVersion;
-  startChallenge(state.profile);
+  if(!state.challenge) startChallenge(state.profile);
+  else {
+    const today=dateKey();
+    const current=state.days[today];
+    if(current && !current.done){
+      if(!count(current)) delete state.days[today];
+      else {
+        const replacements={prone:"latpull",deadbug:"crunch"};
+        const existing=new Set(current.plan.map(item=>item.id));
+        current.plan=current.plan.flatMap(item=>{
+          const id=replacements[item.id];
+          if(!id) return [item];
+          if(existing.has(id)) return [];
+          return [{id,sets:item.sets,reps:fixedReps[id]}];
+        });
+      }
+    }
+  }
   remember();
 }
 
@@ -534,14 +631,14 @@ function challengeResults() {
 function today() {
   const today=new Date();
   const quest=todayQuest();
-  const completed=count(quest);
+  const completed=completedSets(quest);
   const maximum=total(quest);
   const isRest=quest.kind==="rest";
   const waiting=dateKey(today)<state.challenge.start;
   const status=quest.done?questStatus(quest):"";
-  const title=quest.challenge?`가슴·복근 · ${quest.challenge}일차`:"오늘의 퀘스트";
+  const title=quest.challenge?`가슴·광배·복근 · ${quest.challenge}일차`:"오늘의 퀘스트";
   const rows=isRest?`<div class="quest-rest"><h2>회복</h2><p>${quest.pain?"통증으로 운동을 멈췄어요.":"오늘은 근력 운동을 쉬어요."}</p></div>`:
-    `<ul class="quest-list">${quest.plan.map(item=>moveRow(item,quest)).join("")}</ul>`;
+    `<ul class="quest-list">${quest.plan.filter(item=>!["prone","deadbug"].includes(item.id)).map(item=>moveRow(item,quest)).join("")}</ul>`;
   const completion=quest.done?"" : isRest?'<button class="primary" data-action="finish">회복 완료</button>':
     !completed?"":completed===maximum?'<button class="primary" data-action="finish">퀘스트 완료</button>':
     '<button class="ghost" data-action="confirm">오늘 여기까지</button>';
@@ -571,7 +668,7 @@ function logView() {
     `<div class="stats"><div class="panel"><span class="label">훈련 완료</span><strong>${completed}일</strong></div>
     <div class="panel"><span class="label">누적 세트</span><strong>${recorded}</strong></div><div class="panel"><span class="label">누적 XP</span><strong>${xp}</strong></div></div>`+
     (logged.length?logged.map(([day,q])=>`<details class="log"><summary>${day} · ${quests[q.kind]} · ${questStatus(q)}</summary>
-    ${q.kind==="rest"?'<p class="muted">회복 퀘스트 완료 · +10 XP</p>':`<ul>${q.plan.filter(item=>logFor(q,item.id).length).map(item=>`<li><b>${moves[item.id].name}</b><br><span class="muted">${logFor(q,item.id).map(log=>`${log.reps}회${moves[item.id].perSide?"씩":""}`).join(" / ")}</span></li>`).join("") || "<li>기록한 세트가 없어요.</li>"}</ul>`}</details>`).join(""):'<div class="empty">아직 운동 기록이 없어요.</div>')+challengePanel(dateKey())+'<a class="reference" href="#sources" data-action="sources">운동 기준과 참고 자료</a>';
+    ${q.kind==="rest"?'<p class="muted">회복 퀘스트 완료 · +10 XP</p>':`<ul>${Object.entries(q.logs).filter(([id,logs])=>moves[id] && logs.length).map(([id,logs])=>`<li><b>${moves[id].name}</b><br><span class="muted">${logs.map(log=>`${log.reps}회${moves[id].perSide?"씩":""}`).join(" / ")}</span></li>`).join("") || "<li>기록한 세트가 없어요.</li>"}</ul>`}</details>`).join(""):'<div class="empty">아직 운동 기록이 없어요.</div>')+challengePanel(dateKey())+'<a class="reference" href="#sources" data-action="sources">운동 기준과 참고 자료</a>';
 }
 
 function viewName() {
@@ -598,6 +695,7 @@ function go(view) {
 
 function stopEffects() {
   clearInterval(timerInterval);
+  cancelAnimationFrame(motionFrame);
 }
 
 function showDialog(title, context, body, mode) {
@@ -629,17 +727,61 @@ function exercise(id, active) {
   <div class="demo-tabs" role="group" aria-label="자세와 근육"><button class="ghost" data-action="anatomy-view" data-figure="motion" aria-pressed="true">자세</button>
   <button class="ghost" data-action="anatomy-view" data-figure="front" aria-pressed="false">근육 앞면</button>
   <button class="ghost" data-action="anatomy-view" data-figure="rear" aria-pressed="false">근육 뒷면</button></div>
-  <div id="plates" class="plates">
-    <figure><canvas id="start-pose" width="324" height="240" role="img" aria-label="${m.name} 시작 자세"></canvas><figcaption>시작</figcaption></figure>
-    <figure><canvas id="end-pose" width="324" height="240" role="img" aria-label="${m.name} 움직인 자세"></canvas><figcaption>동작</figcaption></figure>
-  </div>
+  <figure id="motion-example" class="motion-example">
+    <canvas id="motion-canvas" width="600" height="290" role="img" aria-label="${m.name} 동작 시범"></canvas>
+    <figcaption id="motion-caption"></figcaption>
+    <div class="demo-controls" role="group" aria-label="동작 재생">
+      <button class="ghost" data-action="motion" data-phase="start">시작 자세</button>
+      <button class="ghost" id="motion-toggle" data-action="motion" data-phase="toggle">재생</button>
+      <button class="ghost" data-action="motion" data-phase="end">끝 자세</button>
+    </div>
+  </figure>
   <canvas id="pose" width="530" height="350" role="img" hidden></canvas></div>
   <section class="notes"><h3>자세</h3><ol class="steps">${m.steps.map(step=>`<li>${step}</li>`).join("")}</ol></section>
   <section class="notes"><h3>사용 근육</h3><p class="muscle-key"><span>주로 사용</span>${assist.length?"<span>함께 사용</span>":""}</p><div class="muscles">${muscleNotes}</div></section>
   <p class="guide-tip hint">${m.tip}</p>
   ${canLog && !logs.length?'<p class="status-text muted" style="margin-top:9px">운동 전 5분 정도 가볍게 움직이고, 통증이 생기면 동작을 멈춰요.</p>':""}${logging}`,{kind:"exercise",id,active:canLog});
-  drawAction($("#start-pose"),m.pose,0);
-  drawAction($("#end-pose"),m.pose,1);
+  dialogMode.position=0;
+  paintMotion(0);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) playMotion();
+}
+
+function paintMotion(progress) {
+  const {id}=dialogMode;
+  const captions=poseCaptions[id]??["시작 자세","끝 자세"];
+  const caption=progress<0.5?captions[0]:captions[1];
+  dialogMode.position=progress;
+  if($("#motion-caption").textContent!==caption) $("#motion-caption").textContent=caption;
+  drawAction($("#motion-canvas"),moves[id].pose,progress);
+}
+
+function pauseMotion() {
+  cancelAnimationFrame(motionFrame);
+  if(!dialogMode || !$("#motion-toggle")) return;
+  dialogMode.playing=false;
+  $("#motion-toggle").textContent="재생";
+}
+
+function playMotion() {
+  pauseMotion();
+  dialogMode.playing=true;
+  $("#motion-toggle").textContent="일시정지";
+  const start=performance.now();
+  const initial=dialogMode.position ?? 0;
+  const phaseOffset=Math.acos(1-2*initial)/Math.PI*2000;
+  function frame(now){
+    if(!dialog.open || !dialogMode?.playing) return;
+    const time=(now-start+phaseOffset+4000)%4000;
+    paintMotion((1-Math.cos(time*Math.PI/2000))/2);
+    motionFrame=requestAnimationFrame(frame);
+  }
+  motionFrame=requestAnimationFrame(frame);
+}
+
+function controlMotion(phase) {
+  if(phase==="toggle" && !dialogMode.playing) {playMotion();return;}
+  pauseMotion();
+  if(phase!=="toggle") paintMotion(phase==="end"?1:0);
 }
 
 function anatomyView(mode) {
@@ -648,9 +790,10 @@ function anatomyView(mode) {
   const m=moves[dialogMode.id];
   for(const control of document.querySelectorAll("[data-figure]")) control.setAttribute("aria-pressed",String(control.dataset.figure===mode));
   const isMotion=mode==="motion";
-  $("#plates").hidden=!isMotion;
+  $("#motion-example").hidden=!isMotion;
   canvas.hidden=isMotion;
-  if(isMotion) return;
+  if(isMotion){paintMotion(dialogMode.position??0);return;}
+  pauseMotion();
   canvas.setAttribute("aria-label",m.name+" "+(mode==="rear"?"활성 근육 뒷면":"활성 근육 앞면"));
   drawAtlas(canvas,m.pose,mode==="rear");
 }
@@ -726,6 +869,7 @@ document.addEventListener("click",event=>{
     render();
     saveMessage("7일 훈련 계획을 저장했어요.");
   }
+  else if(action==="motion") controlMotion(control.dataset.phase);
   else if(action==="anatomy-view") anatomyView(control.dataset.figure);
   else if(action==="confirm") confirmPartial();
   else if(action==="finish") finish();
