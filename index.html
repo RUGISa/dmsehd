@@ -503,14 +503,18 @@ muscleRoles.kneepush=muscleRoles.floorpush;
 const key = "rep-quest-v1";
 const schedules = {"2":[1,4], "3":[0,2,4], "4":[0,1,3,5]};
 const defaults = {push:"floorpush", level:"beginner", schedule:"3", time:60, focus:"upper-core"};
-const setupVersion=5;
+const setupVersion=7;
 const fixedReps={floorpush:10,revcrunch:10,crunch:12,latpull:12,pausepush:6};
 const benchmarkMoves=["floorpush","revcrunch"];
+const lowerAndCore=[["squat",3,15],["bridge",3,12],["calf",2,15],["crunch",1,8],["revcrunch",1,6]];
 const chestCoreDays={
   1:[["floorpush",3],["latpull",3],["revcrunch",2],["crunch",2]],
+  2:lowerAndCore,
   3:[["floorpush",3],["pausepush",1],["latpull",3],["revcrunch",3],["crunch",3]],
+  4:lowerAndCore,
   5:[["floorpush",3],["pausepush",1],["latpull",3],["revcrunch",3],["crunch",3]],
-  7:benchmarkMoves.map(id=>[id,1])
+  6:lowerAndCore,
+  7:[["floorpush",3],["revcrunch",1],["latpull",3],["crunch",2]]
 };
 const poseCaptions={
   floorpush:["팔을 펴고 몸을 일직선으로","가슴이 바닥 쪽으로"],
@@ -520,7 +524,7 @@ const poseCaptions={
   crunch:["발을 붙이고 어깨를 바닥에","발은 그대로, 어깨뼈만 들어 올림"]
 };
 const quests = {full:"전신 훈련", upper:"상체 훈련", lower:"하체 훈련", rest:"회복일"};
-const sevenDays = ["기준 기록","회복","가슴·광배·복근","회복","가슴·광배·복근","회복","다시 측정"];
+const sevenDays = ["기준 기록","하체·복근","가슴·광배·복근","하체·복근","가슴·광배·복근","하체·복근","다시 측정"];
 const pools = {
   full:["push","latpull","revcrunch","crunch","squat"],
   upper:["push","latpull","pausepush","crunch","revcrunch"],
@@ -590,16 +594,16 @@ function challengeQuest(profile,date,day) {
   const quest=makeQuest(fixed,date,true);
   const previous=state.days[addDays(day,-1)];
   quest.challenge=index;
-  quest.recoveryOverride=Boolean(previous?.pain || (previous && count(previous)>0));
-  quest.kind=index%2===0 || quest.recoveryOverride ? "rest":"full";
-  if(quest.kind==="rest") {
+  quest.recoveryOverride=Boolean(previous?.pain);
+  if(quest.recoveryOverride) {
+    quest.kind="rest";
     quest.plan=[];
     quest.minutes=0;
     return quest;
   }
-  quest.minutes=index===7?15:index===1?35:45;
-  const preset=chestCoreDays[index];
-  quest.plan=preset.map(([id,sets])=>({id,sets,reps:fixedReps[id]}));
+  quest.kind="full";
+  quest.minutes=index%2===0?30:index===1||index===7?35:45;
+  quest.plan=chestCoreDays[index].map(([id,sets,reps=fixedReps[id]])=>({id,sets,reps}));
   return quest;
 }
 function dayIndex(date) { return (date.getDay()+6)%7; }
@@ -608,7 +612,11 @@ function logFor(quest,id) { return quest.logs[id] ?? []; }
 function count(quest) { return Object.values(quest.logs).flat().length; }
 function completedSets(quest) { return quest.plan.reduce((sum,item)=>sum+Math.min(item.sets,logFor(quest,item.id).length),0); }
 function total(quest) { return quest.plan.reduce((sum,item) => sum+item.sets,0); }
-function xpFor(quest) { return quest.done && !quest.pain ? (quest.kind==="rest" ? 10 : completedSets(quest) >= total(quest) ? 40 : quest.closedIncomplete ? 0 : 25) : 0; }
+function earnedXP(quest) { return quest.done && !quest.pain ? (quest.kind==="rest" ? 10 : completedSets(quest) >= total(quest) ? 40 : quest.closedIncomplete ? 0 : 25) : 0; }
+function xpFor(quest) { return Math.max(earnedXP(quest),quest.creditedXP??0); }
+function plannedReps(quest) {
+  return quest.plan.reduce((sum,item)=>sum+item.sets*targetReps(item)*(moves[item.id].perSide?2:1),0);
+}
 function fmtDate(date) { return new Intl.DateTimeFormat("ko-KR",{month:"long",day:"numeric",weekday:"short"}).format(date); }
 function targetReps(item) {
   if (item.reps) return item.reps;
@@ -669,8 +677,16 @@ function configurePlan() {
   else {
     const today=dateKey();
     const current=state.days[today];
-    if(current && !current.done){
-      if(!count(current)) delete state.days[today];
+    const index=challengeDay(today);
+    const upgradeRest=current?.kind==="rest" && index>0 && index%2===0;
+    if(current && !current.pain && (!current.done || upgradeRest)){
+      if(!count(current)) {
+        if(current.done && upgradeRest) {
+          const xp=xpFor(current);
+          state.days[today]=challengeQuest(state.profile,new Date(),today);
+          state.days[today].creditedXP=xp;
+        } else delete state.days[today];
+      }
       else {
         const replacements={prone:"latpull",deadbug:"crunch"};
         const existing=new Set(current.plan.map(item=>item.id));
@@ -738,14 +754,14 @@ function today() {
   const isRest=quest.kind==="rest";
   const waiting=dateKey(today)<state.challenge.start;
   const status=quest.done?questStatus(quest):"";
-  const title=quest.challenge?`가슴·광배·복근 · ${quest.challenge}일차`:"오늘의 퀘스트";
+  const title=quest.challenge?`${quest.challenge}일차 · ${sevenDays[quest.challenge-1]}`:"오늘의 퀘스트";
   const rows=isRest?`<div class="quest-rest"><h2>회복</h2><p>${quest.pain?"통증으로 운동을 멈췄어요.":"오늘은 근력 운동을 쉬어요."}</p></div>`:
     `<ul class="quest-list">${quest.plan.filter(item=>!["prone","deadbug"].includes(item.id)).map(item=>moveRow(item,quest)).join("")}</ul>`;
   const completion=quest.done?"" : isRest?'<button class="primary" data-action="finish">회복 완료</button>':
     !completed?"":completed===maximum?'<button class="primary" data-action="finish">퀘스트 완료</button>':
     '<button class="ghost" data-action="confirm">오늘 여기까지</button>';
   content.innerHTML=`<section aria-labelledby="quest-heading"><header class="quest-header"><h1 id="quest-heading">${title}</h1>
-    <div class="quest-meta"><time datetime="${dateKey(today)}">${fmtDate(today)}</time>${isRest?"":`<span>약 ${quest.minutes??quest.time}분</span><b>${completed}/${maximum}세트</b>`}${status?`<span>${status}</span>`:""}${waiting?`<span>새 훈련 ${fmtDate(fromKey(state.challenge.start))} 시작</span>`:""}</div></header>
+    <div class="quest-meta"><time datetime="${dateKey(today)}">${fmtDate(today)}</time>${isRest?"":`<span>약 ${quest.minutes??quest.time}분</span><span>목표 총 ${plannedReps(quest)}회</span><b>${completed}/${maximum}세트</b>`}${status?`<span>${status}</span>`:""}${waiting?`<span>새 훈련 ${fmtDate(fromKey(state.challenge.start))} 시작</span>`:""}</div></header>
     <div class="quest-board">${rows}</div>
     <div class="board-bottom">${!quest.done && !isRest?'<p class="label">준비운동 5분부터 시작해요. 휴식을 포함해 최대 60분.</p>':""}${completion}</div></section>`;
 }
